@@ -6,7 +6,14 @@
   <meta name="theme-color" content="#123c5a">
   <title>BELTAJI AI</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
+<link rel="manifest" href="./manifest.json">
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  });
+}
+</script>
   <style>
     :root {
       --navy:#123c5a;
