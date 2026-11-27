@@ -1338,7 +1338,23 @@ if ("serviceWorker" in navigator) {
         const buffer = await file.arrayBuffer();
         const workbook = XLSX.read(buffer, { type:"array" });
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const matrix = XLSX.utils.sheet_to_json(sheet, { header:1, defval:"" });
+     const matrix = XLSX.utils.sheet_to_json(sheet, { header:1, defval:"", raw:true });
+
+const range = XLSX.utils.decode_range(sheet["!ref"]);
+
+matrix.forEach((row, r) => {
+  row.forEach((value, c) => {
+    const cell = sheet[XLSX.utils.encode_cell({
+      r: r + range.s.r,
+      c: c + range.s.c
+    })];
+
+    if (cell && typeof value === "number" &&
+        cell.w && /[%٪]/.test(cell.w)) {
+      row[c] = Math.round(value * 100) + "%";
+    }
+  });
+});
 
         if (!matrix.length) throw new Error("الملف أو الصفحة الأولى فارغة.");
 
