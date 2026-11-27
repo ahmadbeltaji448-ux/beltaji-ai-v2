@@ -266,6 +266,12 @@ if ("serviceWorker" in navigator) {
       .all-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .settings-grid { grid-template-columns:1fr 1fr; }
     }
+    #gChat {min-height:220px;max-height:58vh;overflow:auto;padding:12px 0;display:flex;flex-direction:column;gap:12px}
+    .gBubble {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;padding:14px;border-radius:16px;background:#f3f6f8;max-width:95%}
+    .gUser {align-self:flex-start;background:#123c5a;color:white}
+    .gBot {align-self:flex-end;width:95%}
+    .gCopy {display:block;font-size:12px;margin-top:8px;background:white;color:#123c5a}
+    #gForm {flex-wrap:nowrap} #gQuestion {min-width:0;flex:1}
   </style>
 </head>
 
@@ -283,7 +289,7 @@ if ("serviceWorker" in navigator) {
       <button data-page="searchPage">بحث الزبائن</button>
       <button data-page="repsPage">مبيعات المندوبين</button>
       <button data-page="comparePage">مقارنة 2025 و2026</button>
-      <button data-page="assistantPage">المساعد التحليلي</button>
+      <button data-page="assistantPage">BELTAJI GPT</button>
       <button data-page="importPage">استيراد Excel</button>
     </nav>
 
@@ -345,7 +351,17 @@ if ("serviceWorker" in navigator) {
       </div>
     </section>
 
-    <section id="assistantPage" class="hidden"><div class="card"><h2>مساعد BELTAJI AI</h2><p class="notice">تحليل محلي قائم على قواعد حسابية دون إرسال بياناتك للخارج. اختر نوع التحليل أو اكتب سؤالاً من الأنواع المدعومة.</p><label for="aiRep">المندوب</label><select id="aiRep" class="select"></select><div class="actions"><button data-ai="summary">ملخص المبيعات</button><button data-ai="reps">أولوية المندوبين</button><button data-ai="customers">أولوية الزبائن</button><button data-ai="report">تقرير إداري</button></div><form id="aiForm" class="actions"><input id="aiQuestion" class="search" placeholder="مثلاً مين أكثر زبون متراجع؟"><button class="primary">تحليل</button></form><pre id="aiAnswer" style="white-space:pre-wrap;font:inherit;line-height:1.9;overflow-wrap:anywhere" aria-live="polite"></pre></div></section>
+    <section id="assistantPage" class="hidden">
+<div class="card">
+<div class="row"><h2>BELTAJI GPT</h2><button id="gNew">محادثة جديدة</button></div>
+<p class="muted">مساعد محلي للبحث والتحليل من ملفاتك دون API</p>
+<select id="gHistory" class="select" aria-label="المحادثات السابقة"></select>
+<div id="gChat" aria-live="polite"></div>
+<div class="actions" id="gSuggestions">
+<button>ابحث عن زبون</button><button>مبيعات المندوبين</button><button>مين لازم أتابع</button>
+</div>
+<form id="gForm" class="actions"><input id="gQuestion" class="search" autocomplete="off" placeholder="اسأل عن زبون أو ثلاجة أو زيارة أو مبيعات"><button class="primary">إرسال</button></form>
+</div></section>
     <section id="importPage" class="hidden">
       <div class="card">
         <h2>تحديث البيانات من Excel</h2>
@@ -1402,35 +1418,100 @@ matrix.forEach((row, r) => {
       event.target.value = "";
     });
 
-    function aiRefresh(){
-      const sel=$("aiRep"), previous=sel.value;
-      sel.replaceChildren(new Option("كل المندوبين", ""));
-      [...new Set(customers.map(getRep).filter(Boolean))].sort().forEach(r=>sel.add(new Option(r,r)));
-      if([...sel.options].some(o=>o.value===previous)) sel.value=previous;
-      $("aiAnswer").textContent="";
-    }
-    function aiAnalyze(mode){
-      const out=$("aiAnswer"), a=getYearColumn(2025), b=getYearColumn(2026), rep=$("aiRep").value;
-      if(!customers.length || a<0 || b<0){out.textContent="استورد ملفاً يحتوي على مبيعات 2025 و2026 أولاً";return;}
-      const rows=customers.map((r,i)=>({r,i})).filter(x=>!rep||getRep(x.r)===rep);
-      const valid=v=>{if(typeof v==="number")return Number.isFinite(v);return /^-?\d+(\.\d+)?$/.test(String(v??"").trim().replace(/[,٬\s]/g,"").replace(/٫/g,"."));};
-      const data=rows.filter(x=>valid(x.r[a])&&valid(x.r[b])).map(({r,i})=>({name:getName(r,i),code:getCode(r),rep:getRep(r)||"غير محدد",a:salesFor(r,a),b:salesFor(r,b)}));
-      if(!data.length){out.textContent="لا توجد صفوف مكتملة للمقارنة";return;}
-      const fmt=n=>n.toLocaleString("ar-PS",{maximumFractionDigits:0});
-      const total=data.reduce((t,x)=>({a:t.a+x.a,b:t.b+x.b}),{a:0,b:0});
-      const groups=new Map();data.forEach(x=>{const g=groups.get(x.rep)||{name:x.rep,a:0,b:0};g.a+=x.a;g.b+=x.b;groups.set(x.rep,g);});
-      const rank=xs=>xs.filter(x=>x.b<x.a).sort((x,y)=>(y.a-y.b)-(x.a-x.b));
-      const reps=rank([...groups.values()]), clients=rank(data);
-      const line=x=>`${x.name}${x.code?" — "+x.code:""}${x.code&&x.rep?" — "+x.rep:""} | نقص ${fmt(x.a-x.b)} شيكل`;
-      const summary=`مبيعات 2025: ${fmt(total.a)} شيكل\nمبيعات 2026: ${fmt(total.b)} شيكل\nالفرق: ${fmt(total.b-total.a)} شيكل\nالانحراف: ${total.a?fmt((total.b-total.a)/total.a*100)+"%":"غير متاح"}\nالمتبقي لمعادلة 2025: ${fmt(Math.max(0,total.a-total.b))} شيكل`;
-      const list=xs=>xs.length?xs.slice(0,10).map(line).join("\n"):"لا يوجد تراجع ضمن الصفوف المكتملة";
-      let result=mode==="reps"?"أولوية المندوبين حسب أكبر نقص بالقيمة\n"+list(reps):mode==="customers"?"أولوية الزبائن حسب أكبر نقص بالقيمة\n"+list(clients):summary;
-      if(mode==="report")result+="\n\nأولوية المتابعة\n"+(reps[0]?line(reps[0]):"لا يوجد مندوب متراجع")+"\n"+(clients[0]?line(clients[0]):"لا يوجد زبون متراجع")+"\nالتوصية: مراجعة أسباب التراجع ومتابعة فرص استعادة المبيعات";
-      out.textContent=result+`\n\nالصفوف المكتملة: ${data.length} | المستبعدة بسبب بيانات ناقصة أو غير رقمية: ${rows.length-data.length}\nتأكد من تطابق الفترة الزمنية للعامين ومن عدم وجود صفوف إجمالي مكررة في الملف`;
-    }
-    document.querySelectorAll("[data-ai]").forEach(el=>el.addEventListener("click",()=>aiAnalyze(el.dataset.ai)));
-    $("aiRep").addEventListener("change",()=>{$("aiAnswer").textContent="";});
-    $("aiForm").addEventListener("submit",e=>{e.preventDefault();const q=normalize($("aiQuestion").value);const mode=q.includes("تقرير")?"report":/زبون|زباين|زبائن|عميل/.test(q)?"customers":q.includes("مندوب")?"reps":/ملخص|اجمالي|مجموع|مبيعات|فرق|انحراف/.test(q)?"summary":null;if(mode)aiAnalyze(mode);else $("aiAnswer").textContent="السؤال غير مدعوم حالياً. اختر أحد أنواع التحليل أعلاه";});
+
+const gKey="beltaji_gpt_chats_v1";
+let gChats=[], gCurrent=null, gBusy=false;
+try {gChats=JSON.parse(localStorage.getItem(gKey)||"[]");if(!Array.isArray(gChats))gChats=[];}catch(e){}
+function gSave(){try{localStorage.setItem(gKey,JSON.stringify(gChats));}catch(e){$("gHistory").title="تعذر حفظ المحادثات محلياً";}}
+function gNew(){gCurrent={id:String(Date.now())+Math.random(),messages:[],context:{}};gChats.unshift(gCurrent);gRender();}
+function gRender(){
+ const box=$("gChat");box.replaceChildren();
+ $("gHistory").replaceChildren(...gChats.map(c=>new Option(c.messages.find(m=>m.role==="user")?.text.slice(0,55)||"محادثة جديدة",c.id)));
+ $("gHistory").value=gCurrent.id;
+ const messages=gCurrent.messages.length?gCurrent.messages:[{role:"bot",text:"أهلاً بك في BELTAJI GPT\nاسألني عن زبون أو رقم ثلاجة أو زيارات مندوب أو مقارنة المبيعات"}];
+ messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");el.textContent=m.text;
+ if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);}box.append(el);});
+ box.scrollTop=box.scrollHeight;gSave();
+}
+function aiRefresh(){if(gCurrent)gCurrent.context={};}
+const gDigits=s=>String(s??"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));
+const gn=s=>normalize(gDigits(s));
+const gf=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:0});
+const gValid=v=>typeof v==="number"?Number.isFinite(v):/^-?\d+(\.\d+)?$/.test(gDigits(v).trim().replace(/[,٬\s]/g,"").replace(/٫/g,"."));
+const gNum=v=>Number(gDigits(v).replace(/[,٬\s]/g,"").replace(/٫/g,"."));
+function gCol(re){return headers.findIndex(h=>re.test(gn(h)));}
+function gLabel(x){return getName(x.r,x.i)+" — "+(getCode(x.r)||"بدون رقم")+" — "+(getRep(x.r)||"مندوب غير محدد");}
+function gCard(x){return gLabel(x)+"\n\n"+headers.map((h,i)=>h+": "+(String(x.r[i]??"").trim()||"غير متوفر")).join("\n");}
+function gDistance(a,b){let d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,d[j]+1,d[j-1]+(a[i-1]!==b[j-1]));d=n;}return d[b.length];}
+function gAnswer(question,ctx){
+ if(!customers.length)return "استورد ملف الزبائن أولاً من قسم استيراد Excel";
+ const q=gn(question), words=gDigits(question).split(/\s+/).map(gn).filter(Boolean);
+ const all=customers.map((r,i)=>({r,i}));
+ const reps=[...new Set(customers.map(getRep).filter(Boolean))];
+ const repMatches=reps.filter(r=>q.includes(gn(r))||words.includes(gn(r.split(/\s+/)[0])));
+ if(repMatches.length>1)return "حدد المندوب:\n"+repMatches.join("\n");
+ const rep=repMatches[0]||"";
+ const days=extractWeekdayIndexes(question);
+ const freezer=/ثلاج|فريزر|براد/.test(q);
+ const nums=gDigits(question).match(/\d+/g)||[];
+ const fc=headers.map((h,i)=>/ثلاج|فريزر|براد/.test(gn(h))?i:-1).filter(i=>i>=0);
+ const sales=/مبيع|يشتري|اشتري|شراء|فرق|انحراف|تراجع|متراجع|نقص|اعادل|متبقي|تابع|متابعه|تقرير|ملخص|افضل|اعلي|اكثر/.test(q);
+ const debt=/رصيد|ذمم|مديون|ديون/.test(q);
+ if(freezer&&nums.length){
+ if(!fc.length)return "لا يوجد عمود ثلاجات معروف في الملف";
+ const id=nums[0];const hits=all.filter(x=>fc.some(i=>gDigits(x.r[i]).split(/[^0-9]+/).includes(id)));
+ if(hits.length===1){ctx.code=getCode(hits[0].r);ctx.name=getName(hits[0].r,hits[0].i);return "وجدت الثلاجة رقم "+id+"\n"+gCard(hits[0]);}
+ return hits.length?"وجدت أكثر من زبون مرتبط بهذا الرقم:\n"+hits.map(gLabel).join("\n"):"لم أجد الثلاجة رقم "+id;
+ }
+ if(days.length||/زيار|يزور|خطاليوم/.test(q)){
+ const rr=rep||ctx.rep;if(!rr)return "أي مندوب تقصد؟ اكتب اسمه مع يوم الزيارة";
+ if(!days.length)return "حدد يوم الزيارة للمندوب "+rr;
+ if(days.length>1)return "حدد يوماً واحداً للزيارة";
+ ctx.rep=rr;const day=DAYS[days[0]];
+ if(!getDayColumnsForUse().length)return "حدد أعمدة الزيارة من صفحة الاستيراد أولاً";
+ const hits=all.filter(x=>getRep(x.r)===rr&&dayMatches(x.r,day));
+ return rr+" — "+day+"\nعدد الزبائن: "+hits.length+"\n"+hits.map((x,i)=>(i+1)+" — "+gLabel(x)).join("\n");
+ }
+ let hits=all.filter(x=>{const n=gn(getName(x.r,x.i));return n.length>=3&&q.includes(n);});
+ if(!hits.length&&!rep&&!sales&&!debt&&!freezer){
+ const term=gn(question.replace(/ابحث\s*لي|ابحث|دور\s*لي|دور|عن|بيانات|تفاصيل|الزبون|زبون|وين|اعطيني|بدي|معلومات|رقم/g,""));
+ if(term.length>=2){hits=all.filter(x=>gn(getName(x.r,x.i)).includes(term)||gn(getCode(x.r))===term);
+ if(!hits.length&&term.length>=4)hits=all.filter(x=>gDistance(gn(getName(x.r,x.i)),term)<=1);}
+ }
+ if(hits.length>1)return "وجدت "+hits.length+" زبون مطابق\nحدد الاسم أو الرقم:\n"+hits.slice(0,30).map(gLabel).join("\n")+(hits.length>30?"\nتم عرض أول 30 نتيجة":"");
+ if(hits.length===1){ctx.code=getCode(hits[0].r);ctx.name=getName(hits[0].r,hits[0].i);ctx.rep="";if(!sales&&!debt)return gCard(hits[0]);}
+ if(rep){ctx.rep=rep;ctx.code="";ctx.name="";}
+ const follow=/مبيعاته|رصيده|عنده|كان يشتري|كان يبيع|السنه الماضيه|السنة الماضية|بياناته|تفاصيله/.test(question)||/مبيعاته|رصيده|عنده|كانيشتري|السنهالماضيه|بياناته|تفاصيله/.test(q);
+ const selected=hits[0]||(follow&&ctx.name?all.find(x=>ctx.code?getCode(x.r)===ctx.code:getName(x.r,x.i)===ctx.name):null);
+ const scope=selected?[selected]:all.filter(x=>!(rep||(follow&&ctx.rep))||getRep(x.r)===(rep||ctx.rep));
+ const title=selected?gLabel(selected):rep||(follow&&ctx.rep)||"كل المندوبين";
+ if(debt){const c=gCol(/رصيد|ذمم|مديوني/);if(c<0)return "لا يوجد عمود رصيد معروف";
+ const valid=scope.filter(x=>gValid(x.r[c])).sort((a,b)=>gNum(b.r[c])-gNum(a.r[c]));
+ if(!valid.length)return "لا توجد أرصدة رقمية متوفرة";
+ return title+"\nعمود "+headers[c]+"\nالإجمالي: "+gf(valid.reduce((t,x)=>t+gNum(x.r[c]),0))+"\n"+valid.slice(0,10).map(x=>gLabel(x)+": "+gf(gNum(x.r[c]))).join("\n")+"\nقيم ناقصة: "+(scope.length-valid.length);}
+ if(sales){
+ const a=getYearColumn(2025),b=getYearColumn(2026);
+ if(a<0||b<0)return "لا تتوفر أعمدة العامين للمقارنة";
+ const data=scope.filter(x=>gValid(x.r[a])&&gValid(x.r[b])).map(x=>({...x,a:gNum(x.r[a]),b:gNum(x.r[b])}));
+ if(!data.length)return "لا توجد بيانات رقمية مكتملة للمقارنة";
+ const total=data.reduce((t,x)=>({a:t.a+x.a,b:t.b+x.b}),{a:0,b:0});
+ let text=title+"\n"+headers[a]+": "+gf(total.a)+" شيكل\n"+headers[b]+": "+gf(total.b)+" شيكل\nالفرق: "+gf(total.b-total.a)+" شيكل\nالانحراف: "+(total.a?gf((total.b-total.a)/total.a*100)+"%":"غير متاح")+"\nالمتبقي لمعادلة 2025: "+gf(Math.max(0,total.a-total.b))+" شيكل";
+ const groups=new Map();data.forEach(x=>{const name=getRep(x.r)||"غير محدد",g=groups.get(name)||{a:0,b:0};g.a+=x.a;g.b+=x.b;groups.set(name,g);});
+ if(!selected&&!rep){text+="\n\nالمندوبون حسب أكبر نقص بالقيمة:\n"+[...groups].sort((x,y)=>(y[1].a-y[1].b)-(x[1].a-x[1].b)).map(([n,g])=>n+" — الفرق "+gf(g.b-g.a)).join("\n");}
+ const down=data.filter(x=>x.a>x.b).sort((x,y)=>(y.a-y.b)-(x.a-x.b));
+ if(!selected){text+="\n\nأولوية متابعة الزبائن حسب أكبر نقص:\n"+(down.slice(0,10).map(x=>gLabel(x)+" — نقص "+gf(x.a-x.b)).join("\n")||"لا يوجد تراجع في الصفوف المكتملة");}
+ return text+"\n\nصفوف مكتملة: "+data.length+" | ناقصة: "+(scope.length-data.length)+"\nتأكد من تطابق فترات المقارنة";
+ }
+ if(selected)return gCard(selected);
+ if(freezer)return "اكتب رقم الثلاجة للبحث عن موقعها";
+ if(rep){ctx.rep=rep;return "المندوب "+rep+"\nعدد الزبائن: "+scope.length+"\nاسأل عن مبيعاته أو حدد يوم الزيارة";}
+ return "ما قدرت أحدد المطلوب من البيانات\nجرب اسم الزبون أو رقم الثلاجة أو اسم المندوب مع يوم الزيارة أو سؤال عن المبيعات والأرصدة";
+}
+if(gChats.length){gCurrent=gChats[0];gCurrent.context={};gRender();}else gNew();
+$("gNew").onclick=()=>{if(!gBusy)gNew();};
+$("gHistory").onchange=()=>{if(gBusy)return;gCurrent=gChats.find(c=>c.id===$("gHistory").value)||gCurrent;gCurrent.context={};gRender();};
+$("gForm").onsubmit=e=>{e.preventDefault();const input=$("gQuestion"),q=input.value.trim();if(!q)return;input.value="";gCurrent.messages.push({role:"user",text:q});let answer;try{answer=gAnswer(q,gCurrent.context);}catch(e){answer="تعذر تحليل السؤال. تحقق من البيانات وحاول مرة أخرى.";}gCurrent.messages.push({role:"bot",text:answer});gRender();};
+$("gSuggestions").onclick=e=>{if(e.target.tagName==="BUTTON"){$("gQuestion").value=e.target.textContent==="ابحث عن زبون"?"ابحث عن ":e.target.textContent;$("gQuestion").focus();}};
     loadSavedData();
   </script>
 </body>
