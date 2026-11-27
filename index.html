@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c5a">
+  <title>BELTAJI AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --navy:#123c5a;
+      --blue:#176b87;
+      --bg:#f3f6f8;
+      --text:#172b3a;
+      --muted:#71808c;
+      --line:#e4ebef;
+      --green:#16845b;
+      --red:#c74747;
+      --gold:#a66a00;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Arial,Tahoma,sans-serif;
+    }
+
+    header {
+      background:linear-gradient(135deg,var(--navy),var(--blue));
+      color:white;
+      padding:22px 16px 18px;
+    }
+
+    .container {
+      max-width:1000px;
+      margin:auto;
+      padding:0 14px;
+    }
+
+    header h1 { margin:0 0 6px; font-size:24px; }
+    header p { margin:0; opacity:.88; font-size:13px; }
+
+    nav {
+      display:flex;
+      gap:8px;
+      overflow-x:auto;
+      padding:12px 0;
+    }
+
+    button, select, input { font:inherit; }
+
+    button {
+      border:0;
+      border-radius:10px;
+      padding:11px 14px;
+      cursor:pointer;
+    }
+
+    nav button {
+      background:white;
+      color:var(--navy);
+      border:1px solid var(--line);
+      white-space:nowrap;
+    }
+
+    nav button.active { background:var(--navy); color:white; }
+
+    .card {
+      background:white;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:16px;
+      margin:10px 0;
+      box-shadow:0 3px 12px #123c5a0a;
+    }
+
+    h2 { margin:0 0 12px; font-size:18px; }
+    h3 { margin:0 0 6px; font-size:16px; }
+    .muted { color:var(--muted); font-size:13px; line-height:1.6; }
+
+    .search, .select {
+      width:100%;
+      padding:13px;
+      border:1px solid #cbd8df;
+      border-radius:11px;
+      background:white;
+      outline-color:var(--blue);
+    }
+
+    .filters {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    label {
+      display:block;
+      font-weight:bold;
+      font-size:13px;
+      margin-bottom:6px;
+    }
+
+    .result, .rep-card, .customer-card {
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:13px;
+      margin-top:9px;
+      background:white;
+    }
+
+    .result { cursor:pointer; }
+    .result:active { background:#eef7fa; }
+
+    .row {
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+
+    .tag {
+      display:inline-block;
+      border-radius:20px;
+      background:#eaf3f6;
+      color:var(--navy);
+      padding:5px 9px;
+      font-size:12px;
+      margin:3px 0;
+    }
+
+    .stats {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .stat {
+      background:#f5f8fa;
+      border-radius:10px;
+      padding:11px;
+      min-width:0;
+    }
+
+    .stat b {
+      display:block;
+      margin-top:5px;
+      overflow-wrap:anywhere;
+    }
+
+    .good { color:var(--green); }
+    .bad { color:var(--red); }
+    .gold { color:var(--gold); }
+
+    .primary { background:var(--navy); color:white; }
+
+    .actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .hidden { display:none !important; }
+
+    .notice {
+      background:#eef6f8;
+      padding:11px;
+      border-radius:10px;
+      color:var(--navy);
+      font-size:13px;
+      line-height:1.7;
+    }
+
+    .empty {
+      color:var(--muted);
+      text-align:center;
+      padding:25px 8px;
+    }
+
+    .all-fields {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:6px;
+      margin-top:12px;
+    }
+
+    .field {
+      background:#f7f9fa;
+      border-radius:8px;
+      padding:8px;
+      overflow-wrap:anywhere;
+      font-size:13px;
+    }
+
+    .field strong {
+      display:block;
+      color:var(--navy);
+      margin-bottom:4px;
+    }
+
+    .table-wrap { overflow-x:auto; }
+
+    .sales-overview {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      margin:12px 0;
+    }
+
+    .sales-overview .stat { background:#f5f8fa; }
+    .sales-group-list { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+    .sales-history { margin-top:12px; }
+    .sales-history summary { cursor:pointer; color:var(--navy); font-weight:bold; padding:10px 0; }
+    .sales-table { min-width:800px; }
+    .sales-status { overflow-wrap:anywhere; }
+
+    table {
+      border-collapse:collapse;
+      width:100%;
+      min-width:560px;
+      font-size:13px;
+    }
+
+    th, td {
+      padding:10px 8px;
+      border-bottom:1px solid var(--line);
+      text-align:right;
+      vertical-align:top;
+    }
+
+    th { color:var(--navy); background:#f5f8fa; }
+
+    .file-label {
+      display:inline-block;
+      background:var(--navy);
+      color:white;
+      border-radius:10px;
+      padding:11px 14px;
+      cursor:pointer;
+    }
+
+    input[type="file"] { display:none; }
+
+    .settings-grid {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    select[multiple] { min-height:105px; }
+
+    @media (min-width:700px) {
+      .stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .all-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .settings-grid { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <h1>BELTAJI AI 2.0</h1>
+      <p>بحث الزبائن ومتابعة الزيارات والمبيعات</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav>
+      <button class="active" data-page="visitsPage">زبائن حسب يوم الزيارة</button>
+      <button data-page="searchPage">بحث الزبائن</button>
+      <button data-page="repsPage">مبيعات المندوبين</button>
+      <button data-page="comparePage">مقارنة 2025 و2026</button>
+      <button data-page="assistantPage">المساعد التحليلي</button>
+      <button data-page="importPage">استيراد Excel</button>
+    </nav>
+
+    <section id="visitsPage">
+      <div class="card">
+        <h2>قائمة زيارات المندوب</h2>
+        <p class="muted">
+          اختار المندوب كما هو مكتوب في Excel، وبعدها اختار اليوم.
+          التطبيق يتعرف على الأيام المختصرة مثل «سبت» والكاملة مثل «السبت».
+        </p>
+
+        <div class="filters">
+          <div>
+            <label for="repSelect">اسم المندوب</label>
+            <select id="repSelect" class="select"></select>
+          </div>
+          <div>
+            <label for="daySelect">يوم الزيارة</label>
+            <select id="daySelect" class="select"></select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="exportPdf" class="primary">تصدير القائمة PDF</button>
+        </div>
+
+        <p id="visitCount" class="muted"></p>
+        <div id="visitResults"></div>
+      </div>
+    </section>
+
+    <section id="searchPage" class="hidden">
+      <div class="card">
+        <h2>ابحث عن زبون</h2>
+        <input id="searchInput" class="search"
+          placeholder="اكتب اسم الزبون أو رقمه أو رقم الثلاجة"
+          autocomplete="off">
+        <div id="searchResults"></div>
+      </div>
+      <div id="customerDetails"></div>
+    </section>
+
+    <section id="repsPage" class="hidden">
+      <div class="card">
+        <h2>مبيعات كل مندوب</h2>
+        <p class="muted">المجموع يُحسب من أعمدة المبيعات الموجودة في ملف Excel.</p>
+        <div id="repResults"></div>
+      </div>
+    </section>
+
+    <section id="comparePage" class="hidden">
+      <div class="card">
+        <h2>مقارنة الزبائن بين 2025 و2026</h2>
+        <p class="muted">
+          الفرق = مبيعات 2026 ناقص مبيعات 2025.
+          والمتبقي يوضح كم يلزم للوصول إلى مبيعات 2025.
+        </p>
+        <div class="table-wrap" id="compareResults"></div>
+      </div>
+    </section>
+
+    <section id="assistantPage" class="hidden"><div class="card"><h2>مساعد BELTAJI AI</h2><p class="notice">تحليل محلي قائم على قواعد حسابية دون إرسال بياناتك للخارج. اختر نوع التحليل أو اكتب سؤالاً من الأنواع المدعومة.</p><label for="aiRep">المندوب</label><select id="aiRep" class="select"></select><div class="actions"><button data-ai="summary">ملخص المبيعات</button><button data-ai="reps">أولوية المندوبين</button><button data-ai="customers">أولوية الزبائن</button><button data-ai="report">تقرير إداري</button></div><form id="aiForm" class="actions"><input id="aiQuestion" class="search" placeholder="مثلاً مين أكثر زبون متراجع؟"><button class="primary">تحليل</button></form><pre id="aiAnswer" style="white-space:pre-wrap;font:inherit;line-height:1.9;overflow-wrap:anywhere" aria-live="polite"></pre></div></section>
+    <section id="importPage" class="hidden">
+      <div class="card">
+        <h2>تحديث البيانات من Excel</h2>
+        <p class="notice">
+          اختر ملف Excel أو CSV. الأعمدة تُقرأ تلقائيًا مهما كان ترتيبها.
+          استيراد ملف جديد يستبدل البيانات الحالية ببيانات الملف الجديد.
+        </p>
+
+        <label class="file-label" for="excelFile">اختيار ملف Excel</label>
+        <input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+        <p id="importStatus" class="muted">لم يتم اختيار ملف بعد.</p>
+        <p id="dataStatus" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <h2>استيراد تفاصيل مبيعات الأصناف</h2>
+        <p class="notice">
+          اختار ملف تفاصيل المبيعات الذي يحتوي على الأصناف والكميات. التطبيق يبحث تلقائيًا عن صفحة الحركات ويربطها بالزبون من خلال كود الزبون.
+          استيراد ملف جديد يحدّث تفاصيل المبيعات السابقة فقط، ولا يستبدل ملف الزبائن الأساسي.
+        </p>
+        <label class="file-label" for="salesDetailsFile">اختيار ملف تفاصيل المبيعات</label>
+        <input id="salesDetailsFile" type="file" accept=".xlsx,.xls">
+        <p id="salesDetailsStatus" class="muted sales-status">لم يتم استيراد تفاصيل المبيعات بعد.</p>
+      </div>
+
+      <div class="card">
+        <h2>تحديد أعمدة المندوب وأيام الزيارة</h2>
+        <p class="muted">
+          التطبيق يحدد الأعمدة تلقائيًا. إذا احتجت، اختار عمود المندوب وأعمدة الزيارة من ملفك هنا.
+        </p>
+        <div class="settings-grid">
+          <div>
+            <label for="repColumnSelect">عمود اسم المندوب</label>
+            <select id="repColumnSelect" class="select"></select>
+          </div>
+          <div>
+            <label for="dayColumnsSelect">أعمدة أيام الزيارة (يمكن اختيار أكثر من عمود)</label>
+            <select id="dayColumnsSelect" class="select" multiple></select>
+          </div>
+        </div>
+        <p class="muted">على الماك: اضغط Command أثناء الاختيار لتحديد أكثر من عمود.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "sales_ai_manager_readonly_v2";
+    const SALES_META_KEY = "beltaji_ai_sales_details_meta_v2";
+    const SALES_DB_NAME = "beltaji_ai_sales_details_v2";
+    const SALES_STORE_NAME = "records";
+    let salesDbPromise = null;
+    let customerDetailsRequest = 0;
+    const DAYS = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+
+    const WEEKDAY_ALIASES = [
+      { index:0, aliases:["السبت", "سبت"] },
+      { index:1, aliases:["الأحد", "احد", "أحد"] },
+      { index:2, aliases:["الاثنين", "اثنين"] },
+      { index:3, aliases:["الثلاثاء", "ثلاثاء"] },
+      { index:4, aliases:["الأربعاء", "اربعاء", "أربعاء"] },
+      { index:5, aliases:["الخميس", "خميس"] },
+      { index:6, aliases:["الجمعة", "جمعة"] }
+    ];
+
+    let headers = [];
+    let customers = [];
+    let repColumn = -1;
+    let dayColumns = [];
+
+    const $ = id => document.getElementById(id);
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      })[ch]);
+    }
+
+    function normalize(value) {
+      return String(value ?? "")
+        .toLowerCase()
+        .replace(/[ًٌٍَُِّْـ]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[^a-z0-9\u0600-\u06ff]/g, "");
+    }
+
+    function numberValue(value) {
+      if (typeof value === "number") return value;
+      let s = String(value ?? "").trim();
+      if (!s) return 0;
+      s = s.replace(/[٬,\s]/g, "").replace(/٫/g, ".");
+      const n = Number(s.replace(/[^\d.-]/g, ""));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function cleanCode(value) {
+      return String(value ?? "").trim().replace(/\.0+$/, "");
+    }
+
+    function customerKeyFor(code, name) {
+      const clean = cleanCode(code);
+      if (clean) return "C:" + normalize(clean);
+      const normalizedName = normalize(name);
+      return normalizedName ? "N:" + normalizedName : "";
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return new Intl.DateTimeFormat("ar-PS", {
+        year:"numeric", month:"2-digit", day:"2-digit"
+      }).format(date);
+    }
+
+    function openSalesDatabase() {
+      if (salesDbPromise) return salesDbPromise;
+      if (!window.indexedDB) return Promise.reject(new Error("هذا المتصفح لا يدعم حفظ تفاصيل المبيعات."));
+
+      salesDbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(SALES_DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(SALES_STORE_NAME)) {
+            const store = db.createObjectStore(SALES_STORE_NAME, { keyPath:"id" });
+            store.createIndex("customerKey", "customerKey", { unique:false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("تعذر فتح قاعدة تفاصيل المبيعات."));
+      });
+      return salesDbPromise;
+    }
+
+    async function saveSalesRecords(records) {
+      const db = await openSalesDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(SALES_STORE_NAME, "readwrite");
+        const store = tx.objectStore(SALES_STORE_NAME);
+        store.clear();
+        records.forEach((record, index) => store.put({ ...record, id:index + 1 }));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error("تعذر حفظ تفاصيل المبيعات."));
+        tx.onabort = () => reject(tx.error || new Error("توقف حفظ تفاصيل المبيعات."));
+      });
+    }
+
+    async function getSalesRecordsForCustomer(row, index) {
+      const key = customerKeyFor(getCode(row), getName(row, index));
+      if (!key) return [];
+      const db = await openSalesDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(SALES_STORE_NAME, "readonly");
+        const request = tx.objectStore(SALES_STORE_NAME).index("customerKey").getAll(key);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error || new Error("تعذر قراءة حركات الزبون."));
+      });
+    }
+
+    function findSalesColumn(headers, aliases) {
+      const normalized = headers.map(normalize);
+      return normalized.findIndex(header => aliases.some(alias => {
+        const target = normalize(alias);
+        return header === target || header.includes(target);
+      }));
+    }
+
+    function locateSalesSheet(workbook) {
+      let best = null;
+
+      for (const sheetName of workbook.SheetNames) {
+        const sheet = workbook.Sheets[sheetName];
+        if (!sheet || !sheet["!ref"]) continue;
+        const range = XLSX.utils.decode_range(sheet["!ref"]);
+        const preview = XLSX.utils.sheet_to_json(sheet, {
+          header:1, defval:"", raw:true,
+          range:{ s:{ r:range.s.r, c:range.s.c }, e:{ r:Math.min(range.e.r, range.s.r + 24), c:range.e.c } }
+        });
+
+        preview.forEach((headerRow, offset) => {
+          const columns = {
+            rep:findSalesColumn(headerRow,["المندوب","اسم المندوب"]),
+            date:findSalesColumn(headerRow,["التاريخ","تاريخ البيع","تاريخ الفاتورة"]),
+            customer:findSalesColumn(headerRow,["اسم الزبون","اسم العميل","اسم المحل"]),
+            code:findSalesColumn(headerRow,["كود الزبون","رقم الزبون","كود العميل"]),
+            item:findSalesColumn(headerRow,["اسم الصنف","الصنف"]),
+            unit:findSalesColumn(headerRow,["الفئة","الوحدة"]),
+            quantity:findSalesColumn(headerRow,["العدد","الكمية"]),
+            price:findSalesColumn(headerRow,["السعر","سعر الوحدة"]),
+            amount:findSalesColumn(headerRow,["المجموع","إجمالي المبيعات","قيمة المبيعات"]),
+            group:findSalesColumn(headerRow,["المجموعة","الفئة الرئيسية"])
+          };
+          const required = [columns.date,columns.customer,columns.code,columns.item,columns.quantity,columns.amount];
+          const score = required.filter(column => column >= 0).length +
+            [columns.rep,columns.unit,columns.price,columns.group].filter(column => column >= 0).length * 0.1;
+          if (columns.item >= 0 && columns.amount >= 0 && (columns.customer >= 0 || columns.code >= 0) && score >= 4 && (!best || score > best.score)) {
+            best = { sheetName, sheet, range, headerRow:range.s.r + offset, columns, score };
+          }
+        });
+      }
+      return best;
+    }
+
+    function dateToIso(value) {
+      if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString();
+      if (typeof value === "number" && window.XLSX?.SSF?.parse_date_code) {
+        const parts = XLSX.SSF.parse_date_code(value);
+        if (parts) return new Date(Date.UTC(parts.y, parts.m - 1, parts.d, parts.H || 0, parts.M || 0, parts.S || 0)).toISOString();
+      }
+      const parsed = new Date(value);
+      return value && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : "";
+    }
+
+    function renderSalesImportStatus() {
+      const box = $("salesDetailsStatus");
+      if (!box) return;
+      try {
+        const meta = JSON.parse(localStorage.getItem(SALES_META_KEY) || "null");
+        if (!meta?.recordCount) {
+          box.textContent = "لم يتم استيراد تفاصيل المبيعات بعد.";
+          return;
+        }
+        const dates = meta.firstDate && meta.lastDate
+          ? ` الفترة: ${formatDate(meta.firstDate)} إلى ${formatDate(meta.lastDate)}.`
+          : "";
+        box.textContent = `محفوظ ${formatNumber(meta.recordCount)} حركة مبيعات لـ ${formatNumber(meta.customerCount)} زبون.${dates}`;
+      } catch (e) {
+        box.textContent = "لم يتم استيراد تفاصيل المبيعات بعد.";
+      }
+    }
+
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString("ar");
+    }
+
+    function guessRepColumn() {
+      return headers.findIndex(h => {
+        const n = normalize(h);
+        return ["اسمالمندوب", "المندوب", "مندوب"].some(x => n.includes(normalize(x)));
+      });
+    }
+
+    function guessDayColumns() {
+      return headers.map((h, i) => {
+        const n = normalize(h);
+        const visitField = ["يوم", "زيارة", "زياره", "موعد", "جدول", "visit", "schedule", "day"]
+          .some(x => n.includes(normalize(x)));
+        return visitField ? i : -1;
+      }).filter(i => i >= 0);
+    }
+
+    function getYearColumn(year) {
+      const fullYear = String(year);
+
+      let index = headers.findIndex(h => String(h).includes(fullYear));
+      if (index >= 0) return index;
+
+      const shortYear = fullYear.slice(-2);
+      const shortYearPattern = new RegExp("(^|\\D)" + shortYear + "(\\D|$)");
+      return headers.findIndex(h => shortYearPattern.test(String(h)));
+    }
+
+    function salesFor(row, columnIndex) {
+      return columnIndex < 0 ? 0 : numberValue(row[columnIndex]);
+    }
+
+    function getName(row, index) {
+      const i = headers.findIndex(h => {
+        const n = normalize(h);
+        return ["اسمالزبون", "اسمالعميل", "اسمالمحل", "اسم"].some(x => n.includes(normalize(x)));
+      });
+      return String((i >= 0 && row[i]) || "زبون " + (index + 1));
+    }
+
+    function getCode(row) {
+      const customerCodeAliases = ["رقمالزبون", "كودالزبون", "رقمالعميل", "كودالعميل"];
+      let i = headers.findIndex(h => {
+        const n = normalize(h);
+        return customerCodeAliases.some(alias => n.includes(normalize(alias)));
+      });
+      if (i < 0) {
+        i = headers.findIndex(h => {
+          const n = normalize(h);
+          return n.includes("رقم") && !n.includes("ثلاجه");
+        });
+      }
+      return i >= 0 ? cleanCode(row[i]) : "";
+    }
+
+    function getRep(row) {
+      return repColumn >= 0 ? String(row[repColumn] ?? "").trim() : "";
+    }
+
+    function getDayColumnsForUse() {
+      return dayColumns.length ? dayColumns : guessDayColumns();
+    }
+
+    function extractWeekdayIndexes(value) {
+      const text = normalize(value);
+      const found = [];
+
+      WEEKDAY_ALIASES.forEach(day => {
+        let earliest = -1;
+
+        day.aliases.forEach(alias => {
+          const position = text.indexOf(normalize(alias));
+          if (position >= 0 && (earliest < 0 || position < earliest)) {
+            earliest = position;
+          }
+        });
+
+        if (earliest >= 0) found.push({ index:day.index, position:earliest });
+      });
+
+      found.sort((a, b) => a.position - b.position);
+      return found.map(item => item.index);
+    }
+
+    function dayMatches(row, selectedDay) {
+      const selectedIndex = DAYS.indexOf(selectedDay);
+      const columns = getDayColumnsForUse();
+      const values = columns.length ? columns.map(i => row[i]) : row;
+
+      return values.some(value => {
+        const indexes = extractWeekdayIndexes(value);
+        if (!indexes.length) return false;
+
+        if (indexes.length === 1) return indexes[0] === selectedIndex;
+
+        const first = indexes[0];
+        const last = indexes[indexes.length - 1];
+        return selectedIndex >= first && selectedIndex <= last;
+      });
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        headers, rows:customers, repColumn, dayColumns
+      }));
+    }
+
+    function loadSavedData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.headers) && Array.isArray(saved.rows)) {
+          headers = saved.headers;
+          customers = saved.rows;
+          repColumn = Number.isInteger(saved.repColumn) ? saved.repColumn : guessRepColumn();
+          dayColumns = Array.isArray(saved.dayColumns) ? saved.dayColumns : guessDayColumns();
+        }
+      } catch (e) {
+        headers = [];
+        customers = [];
+        repColumn = -1;
+        dayColumns = [];
+      }
+      updateAll();
+    }
+
+    function updateImportSettings() {
+      const repSelect = $("repColumnSelect");
+      const daySelect = $("dayColumnsSelect");
+
+      repSelect.innerHTML = '<option value="-1">اختار عمود المندوب</option>' +
+        headers.map((h, i) => `<option value="${i}">${esc(h)}</option>`).join("");
+
+      const selectedRep = repColumn >= 0 ? repColumn : guessRepColumn();
+      repSelect.value = String(selectedRep);
+
+      daySelect.innerHTML = headers.map((h, i) =>
+        `<option value="${i}">${esc(h)}</option>`
+      ).join("");
+
+      const selectedDays = dayColumns.length ? dayColumns : guessDayColumns();
+      [...daySelect.options].forEach(option => {
+        option.selected = selectedDays.includes(Number(option.value));
+      });
+    }
+
+    function updateRepDropdown() {
+      const select = $("repSelect");
+      const names = [...new Set(customers.map(getRep).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "ar"));
+
+      select.innerHTML = names.length
+        ? names.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("")
+        : '<option value="">لا يوجد عمود مندوب محدد</option>';
+    }
+
+    function updateAll() {
+      updateImportSettings();
+      aiRefresh();
+      renderSalesImportStatus();
+      updateRepDropdown();
+      renderVisits();
+      renderSearch("");
+      renderReps();
+      renderCompare();
+
+      $("dataStatus").textContent = customers.length
+        ? `البيانات الحالية: ${customers.length.toLocaleString("ar")} زبونًا و${headers.length.toLocaleString("ar")} عمودًا.`
+        : "ما في بيانات محفوظة. استورد ملف Excel أولًا.";
+    }
+
+    function customerAllFields(row) {
+      return `
+        <div class="all-fields">
+          ${headers.map((header, i) => `
+            <div class="field">
+              <strong>${esc(header || "عمود " + (i + 1))}</strong>
+              ${esc(row[i] ?? "") || "—"}
+            </div>
+          `).join("")}
+        </div>`;
+    }
+
+    function compactSales(row) {
+      const c25 = getYearColumn(2025);
+      const c26 = getYearColumn(2026);
+      const s25 = salesFor(row, c25);
+      const s26 = salesFor(row, c26);
+      const diff = s26 - s25;
+      const remaining = Math.max(0, s25 - s26);
+
+      return `
+        <div class="stats">
+          <div class="stat"><span class="muted">مبيعات 2025</span><b>${formatNumber(s25)}</b></div>
+          <div class="stat"><span class="muted">مبيعات 2026</span><b>${formatNumber(s26)}</b></div>
+          <div class="stat"><span class="muted">الفرق</span><b class="${diff >= 0 ? "good" : "bad"}">${formatNumber(diff)}</b></div>
+          <div class="stat"><span class="muted">المتبقي لمعادلة 2025</span><b class="${remaining ? "gold" : "good"}">${formatNumber(remaining)}</b></div>
+        </div>`;
+    }
+
+    function selectedVisitCustomers() {
+      const rep = $("repSelect").value;
+      const day = $("daySelect").value;
+
+      return customers
+        .map((row, index) => ({ row, index }))
+        .filter(item => {
+          const sameRep = !rep || normalize(getRep(item.row)) === normalize(rep);
+          return sameRep && dayMatches(item.row, day);
+        });
+    }
+
+    function renderVisits() {
+      const box = $("visitResults");
+      const count = $("visitCount");
+
+      if (!customers.length) {
+        box.innerHTML = '<div class="empty">استورد ملف Excel حتى تظهر قائمة الزيارات.</div>';
+        count.textContent = "";
+        return;
+      }
+
+      if (repColumn < 0) {
+        box.innerHTML = '<div class="empty">حدد عمود المندوب من صفحة استيراد Excel.</div>';
+        count.textContent = "";
+        return;
+      }
+
+      const visits = selectedVisitCustomers();
+      const rep = $("repSelect").value || "المندوب";
+      const day = $("daySelect").value;
+
+      count.textContent =
+        `المندوب: ${rep} — اليوم: ${day} — عدد الزبائن: ${visits.length.toLocaleString("ar")}`;
+
+      if (!visits.length) {
+        box.innerHTML = '<div class="empty">ما لقيت زبائن لهذا المندوب في هذا اليوم. تأكد من عمود الزيارة المحدد في صفحة الاستيراد.</div>';
+        return;
+      }
+
+      box.innerHTML = visits.map(({ row, index }) => `
+        <article class="customer-card">
+          <div class="row">
+            <div>
+              <h3>${esc(getName(row, index))}</h3>
+              <span class="tag">رقم الزبون: ${esc(getCode(row) || "غير متوفر")}</span>
+            </div>
+            <span class="tag">${esc(getRep(row))}</span>
+          </div>
+          ${compactSales(row)}
+          <details>
+            <summary>عرض كل تفاصيل الزبون</summary>
+            ${customerAllFields(row)}
+          </details>
+        </article>
+      `).join("");
+    }
+
+    function renderSearch(query) {
+      const box = $("searchResults");
+      $("customerDetails").innerHTML = "";
+
+      if (!customers.length) {
+        box.innerHTML = '<div class="empty">استورد ملف Excel حتى تظهر بيانات الزبائن.</div>';
+        return;
+      }
+
+      const q = normalize(query);
+      if (!q) {
+        box.innerHTML = '<div class="empty">اكتب اسم الزبون أو رقمه أو رقم الثلاجة للبحث.</div>';
+        return;
+      }
+
+      const matches = [];
+      customers.forEach((row, index) => {
+        if (normalize(row.join(" ")).includes(q)) matches.push({ row, index });
+      });
+
+      if (!matches.length) {
+        box.innerHTML = '<div class="empty">ما لقيت نتيجة مطابقة.</div>';
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 40).map(({ row, index }) => `
+        <div class="result" data-index="${index}">
+          <div class="row">
+            <strong>${esc(getName(row, index))}</strong>
+            <span class="tag">${esc(getCode(row) || "بدون رقم")}</span>
+          </div>
+          <div class="muted">${esc(getRep(row) || "المندوب غير محدد")}</div>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".result").forEach(el => {
+        el.addEventListener("click", () => {
+          const i = Number(el.dataset.index);
+          const row = customers[i];
+
+          $("customerDetails").innerHTML = `
+            <div class="card">
+              <h2>${esc(getName(row, i))}</h2>
+              <div class="muted">رقم الزبون: ${esc(getCode(row) || "غير متوفر")}</div>
+              ${compactSales(row)}
+            </div>
+            <div class="card">
+              <h2>كل تفاصيل الزبون</h2>
+              ${customerAllFields(row)}
+            </div>
+            <div id="customerSalesPanel"></div>`;
+          loadSelectedCustomerSales(row, i);
+        });
+      });
+    }
+
+    function renderSalesDetails(records) {
+      if (!records.length) {
+        return `<div class="card"><h2>تفاصيل مبيعات الأصناف</h2><p class="empty">ما لقيت حركات مبيعات مرتبطة بهذا الزبون في الملف المستورد.</p></div>`;
+      }
+
+      const itemTotals = new Map();
+      const groupTotals = new Map();
+      let totalAmount = 0;
+      let latest = "";
+
+      records.forEach(record => {
+        totalAmount += Number(record.amount || 0);
+        if (record.date && (!latest || record.date > latest)) latest = record.date;
+        const itemKey = [record.item,record.group,record.unit].join("|#|");
+        if (!itemTotals.has(itemKey)) itemTotals.set(itemKey, { item:record.item, group:record.group, unit:record.unit, quantity:0, amount:0, latest:"" });
+        const item = itemTotals.get(itemKey);
+        item.quantity += Number(record.quantity || 0);
+        item.amount += Number(record.amount || 0);
+        if (record.date && (!item.latest || record.date > item.latest)) item.latest = record.date;
+        const group = record.group || "غير محدد";
+        groupTotals.set(group, (groupTotals.get(group) || 0) + Number(record.amount || 0));
+      });
+
+      const items = [...itemTotals.values()].sort((a,b)=>b.amount-a.amount);
+      const chronological = [...records].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+      const itemRows = items.map(item => `
+        <tr><td>${esc(item.item || "—")}</td><td>${esc(item.group || "—")}</td><td>${esc(item.unit || "—")}</td>
+        <td>${formatNumber(item.quantity)}</td><td>${formatNumber(item.amount)}</td><td>${formatDate(item.latest)}</td></tr>`).join("");
+      const historyRows = chronological.map(record => `
+        <tr><td>${formatDate(record.date)}</td><td>${esc(record.rep || "—")}</td><td>${esc(record.item || "—")}</td>
+        <td>${esc(record.group || "—")}</td><td>${formatNumber(record.quantity)}</td><td>${esc(record.unit || "—")}</td>
+        <td>${formatNumber(record.price)}</td><td>${formatNumber(record.amount)}</td></tr>`).join("");
+      const groups = [...groupTotals.entries()].sort((a,b)=>b[1]-a[1]).map(([name,total])=>
+        `<span class="tag">${esc(name)}: ${formatNumber(total)}</span>`).join("");
+
+      return `
+        <div class="card">
+          <h2>تفاصيل مبيعات الأصناف</h2>
+          <p class="muted">الملخص محسوب من حركات البيع في ملف تفاصيل المبيعات، ومطابق بكود الزبون.</p>
+          <div class="sales-overview">
+            <div class="stat"><span class="muted">إجمالي قيمة المبيعات</span><b>${formatNumber(totalAmount)}</b></div>
+            <div class="stat"><span class="muted">عدد الأصناف</span><b>${formatNumber(items.length)}</b></div>
+            <div class="stat"><span class="muted">عدد حركات البيع</span><b>${formatNumber(records.length)}</b></div>
+            <div class="stat"><span class="muted">آخر حركة</span><b>${formatDate(latest)}</b></div>
+          </div>
+          <strong>الإجمالي حسب المجموعة</strong>
+          <div class="sales-group-list">${groups}</div>
+          <h3>ملخص الأصناف</h3>
+          <div class="table-wrap"><table class="sales-table"><thead><tr>
+            <th>الصنف</th><th>المجموعة</th><th>الوحدة</th><th>الكمية</th><th>إجمالي المبيعات</th><th>آخر شراء</th>
+          </tr></thead><tbody>${itemRows}</tbody></table></div>
+          <details class="sales-history">
+            <summary>عرض كل حركات البيع (${formatNumber(records.length)})</summary>
+            <div class="table-wrap"><table class="sales-table"><thead><tr>
+              <th>التاريخ</th><th>المندوب</th><th>الصنف</th><th>المجموعة</th><th>العدد</th><th>الوحدة</th><th>السعر</th><th>المجموع</th>
+            </tr></thead><tbody>${historyRows}</tbody></table></div>
+          </details>
+        </div>`;
+    }
+
+    async function loadSelectedCustomerSales(row, index) {
+      const requestId = ++customerDetailsRequest;
+      const panel = $("customerSalesPanel");
+      if (!panel) return;
+      const meta = JSON.parse(localStorage.getItem(SALES_META_KEY) || "null");
+      if (!meta?.recordCount) {
+        panel.innerHTML = `<div class="card"><h2>تفاصيل مبيعات الأصناف</h2><p class="muted">استورد ملف تفاصيل المبيعات من صفحة «استيراد Excel» حتى تظهر مشتريات هذا الزبون حسب الصنف.</p></div>`;
+        return;
+      }
+      panel.innerHTML = `<div class="card"><h2>تفاصيل مبيعات الأصناف</h2><p class="muted">جاري تحميل حركات الزبون...</p></div>`;
+      try {
+        const records = await getSalesRecordsForCustomer(row,index);
+        if (requestId !== customerDetailsRequest) return;
+        const currentPanel = $("customerSalesPanel");
+        if (currentPanel) currentPanel.innerHTML = renderSalesDetails(records);
+      } catch (error) {
+        if (requestId !== customerDetailsRequest) return;
+        const currentPanel = $("customerSalesPanel");
+        if (currentPanel) currentPanel.innerHTML = `<div class="card"><h2>تفاصيل مبيعات الأصناف</h2><p class="muted">تعذر تحميل تفاصيل المبيعات: ${esc(error.message)}</p></div>`;
+      }
+    }
+
+    function renderReps() {
+      const box = $("repResults");
+
+      if (!customers.length) {
+        box.innerHTML = '<div class="empty">استورد ملف Excel حتى تظهر مبيعات المندوبين.</div>';
+        return;
+      }
+
+      if (repColumn < 0) {
+        box.innerHTML = '<div class="empty">حدد عمود المندوب من صفحة استيراد Excel.</div>';
+        return;
+      }
+
+      const c25 = getYearColumn(2025);
+      const c26 = getYearColumn(2026);
+      const groups = {};
+
+      customers.forEach(row => {
+        const rep = getRep(row) || "مندوب غير محدد";
+        if (!groups[rep]) groups[rep] = { count:0, y25:0, y26:0 };
+        groups[rep].count++;
+        groups[rep].y25 += salesFor(row, c25);
+        groups[rep].y26 += salesFor(row, c26);
+      });
+
+      box.innerHTML = Object.entries(groups)
+        .sort((a, b) => b[1].y26 - a[1].y26)
+        .map(([rep, data]) => {
+          const diff = data.y26 - data.y25;
+          const pct = data.y25 ? (diff / data.y25) * 100 : null;
+
+          return `
+            <div class="rep-card">
+              <div class="row">
+                <h3>${esc(rep)}</h3>
+                <span class="tag">${data.count} زبون</span>
+              </div>
+              <div class="stats">
+                <div class="stat"><span class="muted">مبيعات 2025</span><b>${formatNumber(data.y25)}</b></div>
+                <div class="stat"><span class="muted">مبيعات 2026</span><b>${formatNumber(data.y26)}</b></div>
+                <div class="stat"><span class="muted">الفرق</span><b class="${diff >= 0 ? "good" : "bad"}">${formatNumber(diff)}</b></div>
+                <div class="stat"><span class="muted">الانحراف</span><b>${pct === null ? "—" : formatNumber(pct.toFixed(1)) + "%"}</b></div>
+              </div>
+            </div>`;
+        }).join("");
+    }
+
+    function renderCompare() {
+      const box = $("compareResults");
+
+      if (!customers.length) {
+        box.innerHTML = '<div class="empty">استورد ملف Excel حتى تظهر المقارنة.</div>';
+        return;
+      }
+
+      const c25 = getYearColumn(2025);
+      const c26 = getYearColumn(2026);
+
+      const rows = customers.map((row, index) => {
+        const a = salesFor(row, c25);
+        const b = salesFor(row, c26);
+        const diff = b - a;
+
+        return {
+          row, index, a, b, diff,
+          pct: a ? (diff / a) * 100 : null,
+          remaining: Math.max(0, a - b)
+        };
+      }).sort((x, y) => y.b - x.b);
+
+      box.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>الزبون</th><th>المندوب</th><th>2025</th><th>2026</th>
+              <th>الفرق</th><th>الانحراف</th><th>المتبقي لمعادلة 2025</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(x => `
+              <tr>
+                <td>${esc(getName(x.row, x.index))}</td>
+                <td>${esc(getRep(x.row))}</td>
+                <td>${formatNumber(x.a)}</td>
+                <td>${formatNumber(x.b)}</td>
+                <td class="${x.diff >= 0 ? "good" : "bad"}">${formatNumber(x.diff)}</td>
+                <td>${x.pct === null ? "—" : formatNumber(x.pct.toFixed(1)) + "%"}</td>
+                <td>${formatNumber(x.remaining)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function exportVisitsPdf() {
+      const visits = selectedVisitCustomers();
+
+      if (!visits.length) {
+        alert("ما في زبائن لليوم المحدد حتى يتم تصديرهم.");
+        return;
+      }
+
+      const rep = $("repSelect").value || "المندوب";
+      const day = $("daySelect").value;
+      const win = window.open("", "_blank");
+
+      if (!win) {
+        alert("اسمح بالنوافذ المنبثقة من المتصفح وجرب مرة ثانية.");
+        return;
+      }
+
+      const c25 = getYearColumn(2025);
+      const c26 = getYearColumn(2026);
+
+      const tableRows = visits.map(({ row, index }) => {
+        const sales25 = salesFor(row, c25);
+        const sales26 = salesFor(row, c26);
+        const remaining = Math.max(0, sales25 - sales26);
+        const deviation = sales25
+          ? (((sales26 - sales25) / sales25) * 100).toFixed(1) + "%"
+          : "—";
+
+        return `
+          <tr>
+            <td>${esc(getName(row, index))}</td>
+            <td>${esc(getCode(row) || "—")}</td>
+            <td>${formatNumber(sales25)}</td>
+            <td>${formatNumber(sales26)}</td>
+            <td>${formatNumber(remaining)}</td>
+            <td>${deviation}</td>
+          </tr>`;
+      }).join("");
+
+      win.document.open();
+      win.document.write(`<!doctype html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="utf-8">
+          <title>BELTAJI AI - قائمة الزيارات</title>
+          <style>
+            @page { size:A4 landscape; margin:0; }
+            * { box-sizing:border-box; }
+
+            html, body {
+              margin:0;
+              padding:0;
+              width:297mm;
+              height:210mm;
+              overflow:hidden;
+              font-family:Arial,Tahoma,sans-serif;
+              direction:rtl;
+              color:#172b3a;
+            }
+
+            .sheet {
+              width:297mm;
+              height:210mm;
+              padding:7mm;
+              overflow:hidden;
+            }
+
+            .fit {
+              width:100%;
+              transform-origin:top right;
+            }
+
+            h1 {
+              color:#123c5a;
+              font-size:18px;
+              margin:0 0 4px;
+            }
+
+            .subtitle {
+              font-size:11px;
+              margin-bottom:9px;
+            }
+
+            table {
+              width:100%;
+              border-collapse:collapse;
+              table-layout:fixed;
+              font-size:10px;
+            }
+
+            th, td {
+              border:1px solid #aebdc5;
+              padding:4px 5px;
+              text-align:right;
+              overflow-wrap:anywhere;
+            }
+
+            th {
+              background:#eaf3f6;
+              color:#123c5a;
+              font-weight:bold;
+            }
+
+            th:nth-child(1) { width:30%; }
+            th:nth-child(2) { width:14%; }
+            th:nth-child(3), th:nth-child(4),
+            th:nth-child(5), th:nth-child(6) { width:14%; }
+
+            @media print {
+              html, body { width:297mm; height:210mm; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="sheet" id="sheet">
+            <div class="fit" id="fit">
+              <h1>BELTAJI AI — قائمة الزيارات</h1>
+              <div class="subtitle">
+                المندوب: ${esc(rep)} &nbsp; | &nbsp;
+                اليوم: ${esc(day)} &nbsp; | &nbsp;
+                عدد الزبائن: ${visits.length}
+              </div>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>اسم الزبون</th>
+                    <th>رقم الزبون</th>
+                    <th>مبيعات 2025</th>
+                    <th>مبيعات 2026</th>
+                    <th>المتبقي</th>
+                    <th>الانحراف %</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </body>
+        </html>`);
+      win.document.close();
+
+      setTimeout(() => {
+        const sheet = win.document.getElementById("sheet");
+        const fit = win.document.getElementById("fit");
+
+        const maxHeight = sheet.clientHeight - 28;
+        const maxWidth = sheet.clientWidth - 28;
+        const scale = Math.min(
+          1,
+          maxHeight / fit.scrollHeight,
+          maxWidth / fit.scrollWidth
+        );
+
+        fit.style.transform = `scale(${scale})`;
+        win.focus();
+        win.print();
+      }, 350);
+    }
+
+    document.querySelectorAll("nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
+        $(button.dataset.page).classList.remove("hidden");
+      });
+    });
+
+    $("daySelect").innerHTML = DAYS.map(day =>
+      `<option value="${day}">${day}</option>`
+    ).join("");
+
+    $("repSelect").addEventListener("change", renderVisits);
+    $("daySelect").addEventListener("change", renderVisits);
+    $("exportPdf").addEventListener("click", exportVisitsPdf);
+    $("searchInput").addEventListener("input", event => renderSearch(event.target.value));
+
+    $("repColumnSelect").addEventListener("change", () => {
+      repColumn = Number($("repColumnSelect").value);
+      saveData();
+      updateAll();
+    });
+
+    $("dayColumnsSelect").addEventListener("change", () => {
+      dayColumns = [...$("dayColumnsSelect").selectedOptions].map(o => Number(o.value));
+      saveData();
+      renderVisits();
+    });
+
+    $("salesDetailsFile").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = $("salesDetailsStatus");
+      status.textContent = "جاري قراءة ملف تفاصيل المبيعات، قد يستغرق ذلك قليلًا بسبب عدد الحركات...";
+
+      try {
+        if (!window.XLSX) throw new Error("تأكد من اتصال الإنترنت وحاول مرة ثانية.");
+        const workbook = XLSX.read(await file.arrayBuffer(), { type:"array", cellDates:true });
+        const located = locateSalesSheet(workbook);
+        if (!located) throw new Error("ما لقيت صفحة فيها تفاصيل المبيعات المطلوبة. تأكد أن الملف يحتوي على اسم الصنف وكود الزبون والمجموع.");
+
+        const { sheet, range, headerRow, columns } = located;
+        const matrix = XLSX.utils.sheet_to_json(sheet, {
+          header:1, defval:"", raw:true,
+          range:{ s:{ r:headerRow + 1, c:range.s.c }, e:{ r:range.e.r, c:range.e.c } }
+        });
+        const records = [];
+        const customerKeys = new Set();
+        let firstDate = "";
+        let lastDate = "";
+
+        matrix.forEach(row => {
+          const name = columns.customer >= 0 ? String(row[columns.customer] ?? "").trim() : "";
+          const code = columns.code >= 0 ? cleanCode(row[columns.code]) : "";
+          const item = columns.item >= 0 ? String(row[columns.item] ?? "").trim() : "";
+          if ((!name && !code) || !item) return;
+
+          const key = customerKeyFor(code,name);
+          if (!key) return;
+          const date = columns.date >= 0 ? dateToIso(row[columns.date]) : "";
+          const record = {
+            customerKey:key,
+            customerCode:code,
+            customerName:name,
+            rep:columns.rep >= 0 ? String(row[columns.rep] ?? "").trim() : "",
+            date,
+            item,
+            unit:columns.unit >= 0 ? String(row[columns.unit] ?? "").trim() : "",
+            quantity:columns.quantity >= 0 ? numberValue(row[columns.quantity]) : 0,
+            price:columns.price >= 0 ? numberValue(row[columns.price]) : 0,
+            amount:columns.amount >= 0 ? numberValue(row[columns.amount]) : 0,
+            group:columns.group >= 0 ? String(row[columns.group] ?? "").trim() : ""
+          };
+          records.push(record);
+          customerKeys.add(key);
+          if (date && (!firstDate || date < firstDate)) firstDate = date;
+          if (date && (!lastDate || date > lastDate)) lastDate = date;
+        });
+
+        if (!records.length) throw new Error("لقيت صفحة المبيعات لكن ما فيها حركات صالحة.");
+        await saveSalesRecords(records);
+        const meta = { recordCount:records.length, customerCount:customerKeys.size, firstDate, lastDate, sheetName:located.sheetName, importedAt:new Date().toISOString() };
+        localStorage.setItem(SALES_META_KEY, JSON.stringify(meta));
+        status.textContent = `تم استيراد ${formatNumber(records.length)} حركة مبيعات لـ ${formatNumber(customerKeys.size)} زبون من صفحة «${located.sheetName}».`;
+        renderSalesImportStatus();
+        const openPanel = $("customerSalesPanel");
+        if (openPanel) openPanel.innerHTML = `<div class="card"><h2>تم تحديث بيانات الأصناف</h2><p class="muted">ابحث عن الزبون مرة ثانية لعرض تفاصيل مبيعاته الجديدة.</p></div>`;
+      } catch (error) {
+        status.textContent = "ما زبط استيراد تفاصيل المبيعات: " + error.message;
+      }
+      event.target.value = "";
+    });
+
+    $("excelFile").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      $("importStatus").textContent = "جاري قراءة الملف...";
+
+      try {
+        if (!window.XLSX) {
+          throw new Error("تأكد من اتصال الإنترنت وحاول مرة ثانية.");
+        }
+
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type:"array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const matrix = XLSX.utils.sheet_to_json(sheet, { header:1, defval:"" });
+
+        if (!matrix.length) throw new Error("الملف أو الصفحة الأولى فارغة.");
+
+        let headerRowIndex = 0;
+        let bestScore = -1;
+
+        matrix.slice(0, 10).forEach((row, i) => {
+          const combined = normalize(row.join(" "));
+          const score =
+            (combined.includes("اسم") ? 2 : 0) +
+            (combined.includes("مندوب") ? 2 : 0) +
+            (combined.includes("زبون") || combined.includes("عميل") ? 2 : 0) +
+            (combined.includes("2025") ? 1 : 0) +
+            (combined.includes("2026") ? 1 : 0) +
+            (combined.includes("زيارة") || combined.includes("يوم") ? 1 : 0);
+
+          if (score > bestScore) {
+            bestScore = score;
+            headerRowIndex = i;
+          }
+        });
+
+        headers = matrix[headerRowIndex].map((h, i) =>
+          String(h || "عمود " + (i + 1)).trim()
+        );
+
+        customers = matrix.slice(headerRowIndex + 1)
+          .filter(row => row.some(cell => String(cell ?? "").trim() !== ""))
+          .map(row => headers.map((_, i) => row[i] ?? ""));
+
+        if (!customers.length) throw new Error("ما لقيت بيانات تحت عناوين الأعمدة.");
+
+        repColumn = guessRepColumn();
+        dayColumns = guessDayColumns();
+
+        saveData();
+        updateAll();
+
+        $("importStatus").textContent =
+          `تم استيراد ${customers.length.toLocaleString("ar")} زبون بنجاح.`;
+      } catch (error) {
+        $("importStatus").textContent = "ما زبط الاستيراد: " + error.message;
+      }
+
+      event.target.value = "";
+    });
+
+    function aiRefresh(){
+      const sel=$("aiRep"), previous=sel.value;
+      sel.replaceChildren(new Option("كل المندوبين", ""));
+      [...new Set(customers.map(getRep).filter(Boolean))].sort().forEach(r=>sel.add(new Option(r,r)));
+      if([...sel.options].some(o=>o.value===previous)) sel.value=previous;
+      $("aiAnswer").textContent="";
+    }
+    function aiAnalyze(mode){
+      const out=$("aiAnswer"), a=getYearColumn(2025), b=getYearColumn(2026), rep=$("aiRep").value;
+      if(!customers.length || a<0 || b<0){out.textContent="استورد ملفاً يحتوي على مبيعات 2025 و2026 أولاً";return;}
+      const rows=customers.map((r,i)=>({r,i})).filter(x=>!rep||getRep(x.r)===rep);
+      const valid=v=>{if(typeof v==="number")return Number.isFinite(v);return /^-?\d+(\.\d+)?$/.test(String(v??"").trim().replace(/[,٬\s]/g,"").replace(/٫/g,"."));};
+      const data=rows.filter(x=>valid(x.r[a])&&valid(x.r[b])).map(({r,i})=>({name:getName(r,i),code:getCode(r),rep:getRep(r)||"غير محدد",a:salesFor(r,a),b:salesFor(r,b)}));
+      if(!data.length){out.textContent="لا توجد صفوف مكتملة للمقارنة";return;}
+      const fmt=n=>n.toLocaleString("ar-PS",{maximumFractionDigits:0});
+      const total=data.reduce((t,x)=>({a:t.a+x.a,b:t.b+x.b}),{a:0,b:0});
+      const groups=new Map();data.forEach(x=>{const g=groups.get(x.rep)||{name:x.rep,a:0,b:0};g.a+=x.a;g.b+=x.b;groups.set(x.rep,g);});
+      const rank=xs=>xs.filter(x=>x.b<x.a).sort((x,y)=>(y.a-y.b)-(x.a-x.b));
+      const reps=rank([...groups.values()]), clients=rank(data);
+      const line=x=>`${x.name}${x.code?" — "+x.code:""}${x.code&&x.rep?" — "+x.rep:""} | نقص ${fmt(x.a-x.b)} شيكل`;
+      const summary=`مبيعات 2025: ${fmt(total.a)} شيكل\nمبيعات 2026: ${fmt(total.b)} شيكل\nالفرق: ${fmt(total.b-total.a)} شيكل\nالانحراف: ${total.a?fmt((total.b-total.a)/total.a*100)+"%":"غير متاح"}\nالمتبقي لمعادلة 2025: ${fmt(Math.max(0,total.a-total.b))} شيكل`;
+      const list=xs=>xs.length?xs.slice(0,10).map(line).join("\n"):"لا يوجد تراجع ضمن الصفوف المكتملة";
+      let result=mode==="reps"?"أولوية المندوبين حسب أكبر نقص بالقيمة\n"+list(reps):mode==="customers"?"أولوية الزبائن حسب أكبر نقص بالقيمة\n"+list(clients):summary;
+      if(mode==="report")result+="\n\nأولوية المتابعة\n"+(reps[0]?line(reps[0]):"لا يوجد مندوب متراجع")+"\n"+(clients[0]?line(clients[0]):"لا يوجد زبون متراجع")+"\nالتوصية: مراجعة أسباب التراجع ومتابعة فرص استعادة المبيعات";
+      out.textContent=result+`\n\nالصفوف المكتملة: ${data.length} | المستبعدة بسبب بيانات ناقصة أو غير رقمية: ${rows.length-data.length}\nتأكد من تطابق الفترة الزمنية للعامين ومن عدم وجود صفوف إجمالي مكررة في الملف`;
+    }
+    document.querySelectorAll("[data-ai]").forEach(el=>el.addEventListener("click",()=>aiAnalyze(el.dataset.ai)));
+    $("aiRep").addEventListener("change",()=>{$("aiAnswer").textContent="";});
+    $("aiForm").addEventListener("submit",e=>{e.preventDefault();const q=normalize($("aiQuestion").value);const mode=q.includes("تقرير")?"report":/زبون|زباين|زبائن|عميل/.test(q)?"customers":q.includes("مندوب")?"reps":/ملخص|اجمالي|مجموع|مبيعات|فرق|انحراف/.test(q)?"summary":null;if(mode)aiAnalyze(mode);else $("aiAnswer").textContent="السؤال غير مدعوم حالياً. اختر أحد أنواع التحليل أعلاه";});
+    loadSavedData();
+  </script>
+</body>
+</html>
