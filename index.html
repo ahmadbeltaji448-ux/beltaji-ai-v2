@@ -1180,7 +1180,8 @@ if ("serviceWorker" in navigator) {
             }
 
             table {
-              width:100%;
+              width:auto;
+              max-width:100%;
               border-collapse:collapse;
               table-layout:auto;
               font-size:10px;
@@ -1188,7 +1189,7 @@ if ("serviceWorker" in navigator) {
 
             th, td {
               border:1px solid #aebdc5;
-              padding:2px 4px;
+              padding:2px 3px;
               text-align:right;
               overflow-wrap:anywhere;
             }
@@ -1254,19 +1255,21 @@ if ("serviceWorker" in navigator) {
       }, 350);
     }
 
-    document.querySelectorAll("nav button").forEach(button => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-        button.classList.add("active");
-         $("menu").classList.add("hidden"); $("backHome").classList.remove("hidden");
-        document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
-        $(button.dataset.page).classList.remove("hidden");
-      });
-    });
-
-    function showMenu(){ $("welcome").classList.add("hidden"); $("menu").classList.remove("hidden"); $("backHome").classList.add("hidden"); document.querySelectorAll("main > section").forEach(x=>x.classList.add("hidden")); window.scrollTo(0,0); }
-    $("enterApp").onclick=showMenu; $("backHome").onclick=showMenu;
-    function printReport(title,content){const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة");return;}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;color:#123c5a}table{border-collapse:collapse;width:100%;font-size:11px}td,th{border:1px solid #b8c8d0;padding:4px;text-align:right}th{background:#eaf3f6}thead{display:table-header-group}tr{break-inside:avoid}.gMetric,.gLine{padding:5px;border-bottom:1px solid #ddd}.gCopy{display:none}</style><h1>BELTAJI AI — ${esc(title)}</h1><p>${esc(new Date().toLocaleDateString("ar-PS"))}</p>${content}</html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},350);}
+    function showScreen(page, push=true){
+      $("welcome").classList.toggle("hidden",page!=="welcome");
+      $("menu").classList.toggle("hidden",page!=="menu");
+      $("backHome").classList.toggle("hidden",page==="welcome");
+      document.querySelectorAll("main > section").forEach(x=>x.classList.toggle("hidden",x.id!==page));
+      if(push) history.pushState({beltajiPage:page}, "");
+      window.scrollTo(0,0);
+    }
+    history.replaceState({beltajiPage:"welcome"}, "");
+    window.addEventListener("popstate",e=>showScreen(e.state?.beltajiPage||"welcome",false));
+    document.querySelectorAll("nav button").forEach(button=>button.onclick=()=>showScreen(button.dataset.page));
+    $("enterApp").onclick=()=>showScreen("menu");
+    $("backHome").textContent="رجوع";
+    $("backHome").onclick=()=>history.back();
+    function printReport(title,content){const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة");return;}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;color:#123c5a}table{border-collapse:collapse;width:auto;max-width:100%;font-size:11px}td,th{border:1px solid #b8c8d0;padding:2px 3px;text-align:right;white-space:nowrap}td:first-child{white-space:normal}th{background:#eaf3f6}thead{display:table-header-group}tr{break-inside:avoid}.gMetric,.gLine{padding:5px;border-bottom:1px solid #ddd}.gCopy{display:none}</style><h1>BELTAJI AI — ${esc(title)}</h1><p>${esc(new Date().toLocaleDateString("ar-PS"))}</p>${content}</html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},350);}
     $("comparePdf").onclick=()=>{if(!customers.length)return alert("لا توجد بيانات");const a=getYearColumn(2025),b=getYearColumn(2026);const t=customers.reduce((v,r)=>[v[0]+salesFor(r,a),v[1]+salesFor(r,b)], [0,0]);printReport("مقارنة المبيعات",$("compareResults").innerHTML+`<p>إجمالي 2025: ${rounded(t[0])} | إجمالي 2026: ${rounded(t[1])} | الفرق: ${rounded(t[1]-t[0])}</p>`);};
     $("daySelect").innerHTML = DAYS.map(day =>
       `<option value="${day}">${day}</option>`
@@ -1439,10 +1442,10 @@ function gSave(){try{localStorage.setItem(gKey,JSON.stringify(gChats));}catch(e)
 function gNew(){gCurrent={id:String(Date.now())+Math.random(),messages:[],context:{}};gChats.unshift(gCurrent);gRender();}
 function gRender(){
  const box=$("gChat");box.replaceChildren();
- $("gHistory").replaceChildren(...gChats.map(c=>new Option(c.messages.find(m=>m.role==="user")?.text.slice(0,55)||"محادثة جديدة",c.id)));
+ $("gHistory").replaceChildren(...gChats.map(c=>new Option(c.messages.find(m=>m.role==="user")?.text?.slice(0,55)||"محادثة جديدة",c.id)));
  $("gHistory").value=gCurrent.id;
  const messages=gCurrent.messages.length?gCurrent.messages:[{role:"bot",text:"أهلاً بك في BELTAJI GPT\nاسألني عن زبون أو رقم ثلاجة أو زيارات مندوب أو مقارنة المبيعات"}];
- messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");if(m.role==="user")el.textContent=m.text;else {m.text.split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});}
+ messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");if(m.role==="user")el.textContent=m.text;else {String(m.text??"").split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});}
  if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);const pdf=document.createElement("button");pdf.className="gCopy";pdf.textContent="تصدير PDF";pdf.onclick=()=>printReport("BELTAJI GPT",el.innerHTML);el.append(pdf);}box.append(el);});
  box.scrollTop=box.scrollHeight;gSave();
 }
@@ -1486,10 +1489,14 @@ function gAnswer(question,ctx){
  return rr+" — "+day+"\nعدد الزبائن: "+hits.length+"\n"+hits.map((x,i)=>(i+1)+" — "+gLabel(x)).join("\n");
  }
  let hits=all.filter(x=>{const n=gn(getName(x.r,x.i));return n.length>=3&&q.includes(n);});
- if(!hits.length&&!rep&&!sales&&!debt&&!freezer){
- const term=gn(question.replace(/ابحث\s*لي|ابحث|دور\s*لي|دور|عن|بيانات|تفاصيل|الزبون|زبون|وين|اعطيني|بدي|معلومات|رقم/g,""));
+ if(!hits.length&&!rep&&!freezer){
+ const term=gn(question.replace(/مبيعات|مبيع|رصيد|ذمم|طلب|كم|لسنة|سنة|2025|2026|ابحث\s*لي|ابحث|دور\s*لي|دور|عن|بيانات|تفاصيل|الزبون|زبون|وين|اعطيني|بدي|معلومات|رقم/g,""));
  if(term.length>=2){hits=all.filter(x=>gn(getName(x.r,x.i)).includes(term)||gn(getCode(x.r))===term);
  if(!hits.length&&term.length>=4)hits=all.filter(x=>gDistance(gn(getName(x.r,x.i)),term)<=1);}
+ }
+ if(!hits.length&&!rep&&sales){
+ const terms=words.filter(w=>w.length>=3&&!/^(طلب|مبيعات|مبيع|اعطيني|بدي|كم|شو|سنه|السنه|المندوبين|المبيعات|الزبائن|الزبون|تقرير|ملخص|مقارنه|كل|2025|2026)$/.test(w));
+ if(terms.length) {const matches=all.filter(x=>terms.every(w=>gn(getName(x.r,x.i)).includes(w)));if(matches.length)hits=matches;}
  }
  if(hits.length>1)return "وجدت "+hits.length+" زبون مطابق\nحدد الاسم أو الرقم:\n"+hits.slice(0,30).map(gLabel).join("\n")+(hits.length>30?"\nتم عرض أول 30 نتيجة":"");
  if(hits.length===1){ctx.code=getCode(hits[0].r);ctx.name=getName(hits[0].r,hits[0].i);ctx.rep="";if(!sales&&!debt)return gCard(hits[0]);}
@@ -1520,10 +1527,11 @@ function gAnswer(question,ctx){
  if(rep){ctx.rep=rep;return "المندوب "+rep+"\nعدد الزبائن: "+scope.length+"\nاسأل عن مبيعاته أو حدد يوم الزيارة";}
  return "ما قدرت أحدد المطلوب من البيانات\nجرب اسم الزبون أو رقم الثلاجة أو اسم المندوب مع يوم الزيارة أو سؤال عن المبيعات والأرصدة";
 }
+gChats=gChats.filter(c=>c&&Array.isArray(c.messages)&&c.id);
 if(gChats.length){gCurrent=gChats[0];gCurrent.context={};gRender();}else gNew();
 $("gNew").onclick=()=>{if(!gBusy)gNew();};
 $("gHistory").onchange=()=>{if(gBusy)return;gCurrent=gChats.find(c=>c.id===$("gHistory").value)||gCurrent;gCurrent.context={};gRender();};
-$("gForm").onsubmit=e=>{e.preventDefault();const input=$("gQuestion"),q=input.value.trim();if(!q)return;input.value="";gCurrent.messages.push({role:"user",text:q});let answer;try{answer=gAnswer(q,gCurrent.context);}catch(e){answer="تعذر تحليل السؤال. تحقق من البيانات وحاول مرة أخرى.";}gCurrent.messages.push({role:"bot",text:answer});gRender();};
+$("gForm").onsubmit=e=>{e.preventDefault();const input=$("gQuestion"),q=input.value.trim();if(!q)return;input.value="";if(!gCurrent)gNew();gCurrent.context ||= {};gCurrent.messages.push({role:"user",text:q});let answer;try{answer=gAnswer(q,gCurrent.context);}catch(e){answer="تعذر تحليل السؤال. تحقق من البيانات وحاول مرة أخرى.";}gCurrent.messages.push({role:"bot",text:answer});gRender();};
 $("gSuggestions").onclick=e=>{if(e.target.tagName==="BUTTON"){$("gQuestion").value=e.target.textContent==="ابحث عن زبون"?"ابحث عن ":e.target.textContent;$("gQuestion").focus();}};
     loadSavedData();
   </script>
