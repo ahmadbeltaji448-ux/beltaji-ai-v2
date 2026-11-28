@@ -272,6 +272,19 @@ if ("serviceWorker" in navigator) {
     .gBot {align-self:flex-end;width:95%}
     .gCopy {display:block;font-size:12px;margin-top:8px;background:white;color:#123c5a}
     #gForm {flex-wrap:nowrap} #gQuestion {min-width:0;flex:1}
+  
+    #welcome {min-height:75vh;display:grid;place-content:center;text-align:center;gap:18px}
+    .brandmark {margin:auto;width:100px;height:100px;display:grid;place-items:center;border-radius:26px;background:linear-gradient(135deg,#123c5a,#176b87);color:white;font-size:35px;font-weight:bold;box-shadow:0 12px 30px #123c5a33}
+    #menu {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:20px 0}
+    #menu button {white-space:normal;min-height:100px;font-weight:bold;box-shadow:0 4px 16px #123c5a12;border-radius:16px}
+    #menu button span {display:block;font-size:25px;margin-bottom:8px;color:var(--blue)}
+    #backHome {margin-top:14px} #visitsPage .stat {padding:7px} #visitsPage .customer-card {padding:9px} #visitsPage .stats {gap:5px;margin:7px 0}
+    #gChat {max-height:62vh;background:#f5f8fa;border-radius:16px;padding:12px}
+    .gBot {background:white;border:1px solid var(--line);white-space:normal;width:100%;max-width:100%;box-shadow:0 2px 8px #123c5a0a}
+    .gBot h3 {color:var(--navy);margin:12px 0 8px;border-bottom:1px solid var(--line);padding-bottom:7px}
+    .gMetric {display:flex;justify-content:space-between;gap:12px;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    .gLine {padding:6px 0;border-bottom:1px solid #eef2f4} .gCopy {display:inline-block;margin-left:8px;background:#eaf3f6}
+    #gSuggestions button {background:#eaf3f6;color:var(--navy);font-size:12px}
   </style>
 </head>
 
@@ -284,22 +297,20 @@ if ("serviceWorker" in navigator) {
   </header>
 
   <main class="container">
-    <nav>
-      <button class="active" data-page="visitsPage">زبائن حسب يوم الزيارة</button>
-      <button data-page="searchPage">بحث الزبائن</button>
-      <button data-page="repsPage">مبيعات المندوبين</button>
-      <button data-page="comparePage">مقارنة 2025 و2026</button>
-      <button data-page="assistantPage">BELTAJI GPT</button>
-      <button data-page="importPage">استيراد Excel</button>
-    </nav>
+    <div id="welcome"><div class="brandmark">BA</div><h1>BELTAJI AI</h1><h2>أهلاً وسهلاً بك</h2><p class="muted">نظام إدارة وتحليل المبيعات</p><button id="enterApp" class="primary">دخول</button></div>
+    <nav id="menu" class="hidden">
+      <button data-page="searchPage"><span>⌕</span>بحث الزبون</button>
+      <button data-page="visitsPage"><span>▦</span>زبائن حسب يوم الزيارة</button>
+      <button data-page="repsPage"><span>▥</span>مبيعات المندوبين</button>
+      <button data-page="comparePage"><span>⇄</span>مقارنة 2025 و2026</button>
+      <button data-page="importPage"><span>⇧</span>استيراد Excel</button>
+      <button data-page="assistantPage"><span>✦</span>BELTAJI GPT</button>
+    </nav><button id="backHome" class="primary hidden">العودة للقائمة الرئيسية</button>
 
-    <section id="visitsPage">
+    <section id="visitsPage" class="hidden">
       <div class="card">
         <h2>قائمة زيارات المندوب</h2>
-        <p class="muted">
-          اختار المندوب كما هو مكتوب في Excel، وبعدها اختار اليوم.
-          التطبيق يتعرف على الأيام المختصرة مثل «سبت» والكاملة مثل «السبت».
-        </p>
+        
 
         <div class="filters">
           <div>
@@ -335,7 +346,7 @@ if ("serviceWorker" in navigator) {
     <section id="repsPage" class="hidden">
       <div class="card">
         <h2>مبيعات كل مندوب</h2>
-        <p class="muted">المجموع يُحسب من أعمدة المبيعات الموجودة في ملف Excel.</p>
+        
         <div id="repResults"></div>
       </div>
     </section>
@@ -343,22 +354,19 @@ if ("serviceWorker" in navigator) {
     <section id="comparePage" class="hidden">
       <div class="card">
         <h2>مقارنة الزبائن بين 2025 و2026</h2>
-        <p class="muted">
-          الفرق = مبيعات 2026 ناقص مبيعات 2025.
-          والمتبقي يوضح كم يلزم للوصول إلى مبيعات 2025.
-        </p>
-        <div class="table-wrap" id="compareResults"></div>
+        
+        <div class="actions"><button id="comparePdf" class="primary">تصدير PDF</button></div><div class="table-wrap" id="compareResults"></div>
       </div>
     </section>
 
     <section id="assistantPage" class="hidden">
 <div class="card">
 <div class="row"><h2>BELTAJI GPT</h2><button id="gNew">محادثة جديدة</button></div>
-<p class="muted">مساعد محلي للبحث والتحليل من ملفاتك دون API</p>
+
 <select id="gHistory" class="select" aria-label="المحادثات السابقة"></select>
 <div id="gChat" aria-live="polite"></div>
 <div class="actions" id="gSuggestions">
-<button>ابحث عن زبون</button><button>مبيعات المندوبين</button><button>مين لازم أتابع</button>
+<button>ابحث عن زبون</button><button>مبيعات المندوبين</button><button>مين لازم أتابع</button><button>قارن مبيعات 2025 و2026</button>
 </div>
 <form id="gForm" class="actions"><input id="gQuestion" class="search" autocomplete="off" placeholder="اسأل عن زبون أو ثلاجة أو زيارة أو مبيعات"><button class="primary">إرسال</button></form>
 </div></section>
@@ -779,7 +787,9 @@ if ("serviceWorker" in navigator) {
         </div>`;
     }
 
-    function compactSales(row) {
+    function rounded(value) { return Number(value || 0).toLocaleString("en-US", {maximumFractionDigits:0}); }
+    function compactSales(row, compact=false) {
+      const fmt = compact ? rounded : formatNumber;
       const c25 = getYearColumn(2025);
       const c26 = getYearColumn(2026);
       const s25 = salesFor(row, c25);
@@ -789,10 +799,10 @@ if ("serviceWorker" in navigator) {
 
       return `
         <div class="stats">
-          <div class="stat"><span class="muted">مبيعات 2025</span><b>${formatNumber(s25)}</b></div>
-          <div class="stat"><span class="muted">مبيعات 2026</span><b>${formatNumber(s26)}</b></div>
-          <div class="stat"><span class="muted">الفرق</span><b class="${diff >= 0 ? "good" : "bad"}">${formatNumber(diff)}</b></div>
-          <div class="stat"><span class="muted">المتبقي لمعادلة 2025</span><b class="${remaining ? "gold" : "good"}">${formatNumber(remaining)}</b></div>
+          <div class="stat"><span class="muted">مبيعات 2025</span><b>${fmt(s25)}</b></div>
+          <div class="stat"><span class="muted">مبيعات 2026</span><b>${fmt(s26)}</b></div>
+          <div class="stat"><span class="muted">الفرق</span><b class="${diff >= 0 ? "good" : "bad"}">${fmt(diff)}</b></div>
+          <div class="stat"><span class="muted">المتبقي لمعادلة 2025</span><b class="${remaining ? "gold" : "good"}">${fmt(remaining)}</b></div>
         </div>`;
     }
 
@@ -845,7 +855,7 @@ if ("serviceWorker" in navigator) {
             </div>
             <span class="tag">${esc(getRep(row))}</span>
           </div>
-          ${compactSales(row)}
+          ${compactSales(row,true)}
           <details>
             <summary>عرض كل تفاصيل الزبون</summary>
             ${customerAllFields(row)}
@@ -1075,11 +1085,11 @@ if ("serviceWorker" in navigator) {
               <tr>
                 <td>${esc(getName(x.row, x.index))}</td>
                 <td>${esc(getRep(x.row))}</td>
-                <td>${formatNumber(x.a)}</td>
-                <td>${formatNumber(x.b)}</td>
-                <td class="${x.diff >= 0 ? "good" : "bad"}">${formatNumber(x.diff)}</td>
-                <td>${x.pct === null ? "—" : formatNumber(x.pct.toFixed(1)) + "%"}</td>
-                <td>${formatNumber(x.remaining)}</td>
+                <td>${rounded(x.a)}</td>
+                <td>${rounded(x.b)}</td>
+                <td class="${x.diff >= 0 ? "good" : "bad"}">${rounded(x.diff)}</td>
+                <td>${x.pct === null ? "—" : rounded(x.pct) + "%"}</td>
+                <td>${rounded(x.remaining)}</td>
               </tr>
             `).join("")}
           </tbody>
@@ -1111,16 +1121,16 @@ if ("serviceWorker" in navigator) {
         const sales26 = salesFor(row, c26);
         const remaining = Math.max(0, sales25 - sales26);
         const deviation = sales25
-          ? (((sales26 - sales25) / sales25) * 100).toFixed(1) + "%"
+          ? rounded((sales26 - sales25) / sales25 * 100) + "%"
           : "—";
 
         return `
           <tr>
             <td>${esc(getName(row, index))}</td>
             <td>${esc(getCode(row) || "—")}</td>
-            <td>${formatNumber(sales25)}</td>
-            <td>${formatNumber(sales26)}</td>
-            <td>${formatNumber(remaining)}</td>
+            <td>${rounded(sales25)}</td>
+            <td>${rounded(sales26)}</td>
+            <td>${rounded(remaining)}</td>
             <td>${deviation}</td>
           </tr>`;
       }).join("");
@@ -1172,13 +1182,13 @@ if ("serviceWorker" in navigator) {
             table {
               width:100%;
               border-collapse:collapse;
-              table-layout:fixed;
+              table-layout:auto;
               font-size:10px;
             }
 
             th, td {
               border:1px solid #aebdc5;
-              padding:4px 5px;
+              padding:2px 4px;
               text-align:right;
               overflow-wrap:anywhere;
             }
@@ -1189,10 +1199,8 @@ if ("serviceWorker" in navigator) {
               font-weight:bold;
             }
 
-            th:nth-child(1) { width:30%; }
-            th:nth-child(2) { width:14%; }
-            th:nth-child(3), th:nth-child(4),
-            th:nth-child(5), th:nth-child(6) { width:14%; }
+
+
 
             @media print {
               html, body { width:297mm; height:210mm; }
@@ -1250,11 +1258,16 @@ if ("serviceWorker" in navigator) {
       button.addEventListener("click", () => {
         document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
         button.classList.add("active");
+         $("menu").classList.add("hidden"); $("backHome").classList.remove("hidden");
         document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
         $(button.dataset.page).classList.remove("hidden");
       });
     });
 
+    function showMenu(){ $("welcome").classList.add("hidden"); $("menu").classList.remove("hidden"); $("backHome").classList.add("hidden"); document.querySelectorAll("main > section").forEach(x=>x.classList.add("hidden")); window.scrollTo(0,0); }
+    $("enterApp").onclick=showMenu; $("backHome").onclick=showMenu;
+    function printReport(title,content){const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة");return;}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;color:#123c5a}table{border-collapse:collapse;width:100%;font-size:11px}td,th{border:1px solid #b8c8d0;padding:4px;text-align:right}th{background:#eaf3f6}thead{display:table-header-group}tr{break-inside:avoid}.gMetric,.gLine{padding:5px;border-bottom:1px solid #ddd}.gCopy{display:none}</style><h1>BELTAJI AI — ${esc(title)}</h1><p>${esc(new Date().toLocaleDateString("ar-PS"))}</p>${content}</html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},350);}
+    $("comparePdf").onclick=()=>{if(!customers.length)return alert("لا توجد بيانات");const a=getYearColumn(2025),b=getYearColumn(2026);const t=customers.reduce((v,r)=>[v[0]+salesFor(r,a),v[1]+salesFor(r,b)], [0,0]);printReport("مقارنة المبيعات",$("compareResults").innerHTML+`<p>إجمالي 2025: ${rounded(t[0])} | إجمالي 2026: ${rounded(t[1])} | الفرق: ${rounded(t[1]-t[0])}</p>`);};
     $("daySelect").innerHTML = DAYS.map(day =>
       `<option value="${day}">${day}</option>`
     ).join("");
@@ -1429,8 +1442,8 @@ function gRender(){
  $("gHistory").replaceChildren(...gChats.map(c=>new Option(c.messages.find(m=>m.role==="user")?.text.slice(0,55)||"محادثة جديدة",c.id)));
  $("gHistory").value=gCurrent.id;
  const messages=gCurrent.messages.length?gCurrent.messages:[{role:"bot",text:"أهلاً بك في BELTAJI GPT\nاسألني عن زبون أو رقم ثلاجة أو زيارات مندوب أو مقارنة المبيعات"}];
- messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");el.textContent=m.text;
- if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);}box.append(el);});
+ messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");if(m.role==="user")el.textContent=m.text;else {m.text.split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});}
+ if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);const pdf=document.createElement("button");pdf.className="gCopy";pdf.textContent="تصدير PDF";pdf.onclick=()=>printReport("BELTAJI GPT",el.innerHTML);el.append(pdf);}box.append(el);});
  box.scrollTop=box.scrollHeight;gSave();
 }
 function aiRefresh(){if(gCurrent)gCurrent.context={};}
