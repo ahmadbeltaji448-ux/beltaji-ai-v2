@@ -285,11 +285,12 @@ if ("serviceWorker" in navigator) {
     .gMetric {display:flex;justify-content:space-between;gap:12px;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
     .gLine {padding:6px 0;border-bottom:1px solid #eef2f4} .gCopy {display:inline-block;margin-left:8px;background:#eaf3f6}
     #gSuggestions button {background:#eaf3f6;color:var(--navy);font-size:12px}
-  </style>
+  header{position:sticky;top:0;z-index:50;padding-right:100px;min-height:82px} #backHome{position:absolute;right:12px;top:18px;margin:0;background:#ffffff;color:var(--navy);font-weight:bold} .gDelete{background:#fff0f0;color:#a32b2b} .chartRow{margin:14px 0} .chartTrack{background:#edf2f5;border-radius:5px;display:flex;direction:ltr;height:24px;align-items:center} .chartBar{height:100%;min-width:0;border-radius:4px;background:#176b87} .chartBar.old{background:#8297a8} .chartLabel{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:5px 0} .chartNegative{background:#c74747} 
+</style>
 </head>
 
 <body>
-  <header>
+  <header><button id="backHome" class="primary hidden" aria-label="رجوع">رجوع ←</button>
     <div class="container">
       <h1>BELTAJI AI 2.0</h1>
       <p>بحث الزبائن ومتابعة الزيارات والمبيعات</p>
@@ -305,7 +306,8 @@ if ("serviceWorker" in navigator) {
       <button data-page="comparePage"><span>⇄</span>مقارنة 2025 و2026</button>
       <button data-page="importPage"><span>⇧</span>استيراد Excel</button>
       <button data-page="assistantPage"><span>✦</span>BELTAJI GPT</button>
-    </nav><button id="backHome" class="primary hidden">العودة للقائمة الرئيسية</button>
+      <button data-page="chartPage"><span>▥</span>الرسوم البيانية</button>
+    </nav>
 
     <section id="visitsPage" class="hidden">
       <div class="card">
@@ -363,13 +365,14 @@ if ("serviceWorker" in navigator) {
 <div class="card">
 <div class="row"><h2>BELTAJI GPT</h2><button id="gNew">محادثة جديدة</button></div>
 
-<select id="gHistory" class="select" aria-label="المحادثات السابقة"></select>
+<div class="actions"><button id="gDelete" class="gDelete">حذف المحادثة</button><button id="gDeleteAll" class="gDelete">حذف الكل</button></div><select id="gHistory" class="select" aria-label="المحادثات السابقة"></select>
 <div id="gChat" aria-live="polite"></div>
 <div class="actions" id="gSuggestions">
 <button>ابحث عن زبون</button><button>مبيعات المندوبين</button><button>مين لازم أتابع</button><button>قارن مبيعات 2025 و2026</button>
 </div>
 <form id="gForm" class="actions"><input id="gQuestion" class="search" autocomplete="off" placeholder="اسأل عن زبون أو ثلاجة أو زيارة أو مبيعات"><button class="primary">إرسال</button></form>
 </div></section>
+    <section id="chartPage" class="hidden"><div class="card"><h2 id="chartTitle">الرسم البياني</h2><div class="actions"><button id="chartReps">مبيعات المندوبين</button><button id="chartCustomers">أعلى 20 زبون</button></div><div id="chartBody"></div><button id="chartPrint" class="primary">تصدير PDF</button></div></section>
     <section id="importPage" class="hidden">
       <div class="card">
         <h2>تحديث البيانات من Excel</h2>
@@ -1446,7 +1449,7 @@ function gRender(){
  $("gHistory").value=gCurrent.id;
  const messages=gCurrent.messages.length?gCurrent.messages:[{role:"bot",text:"أهلاً بك في BELTAJI GPT\nاسألني عن زبون أو رقم ثلاجة أو زيارات مندوب أو مقارنة المبيعات"}];
  messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");if(m.role==="user")el.textContent=m.text;else {String(m.text??"").split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});}
- if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);const pdf=document.createElement("button");pdf.className="gCopy";pdf.textContent="تصدير PDF";pdf.onclick=()=>printReport("BELTAJI GPT",el.innerHTML);el.append(pdf);}box.append(el);});
+ if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);const pdf=document.createElement("button");pdf.className="gCopy";pdf.textContent="تصدير PDF";pdf.onclick=()=>printReport("BELTAJI GPT",el.innerHTML);el.append(pdf);if(m.chart?.rows?.length){const chart=document.createElement("button");chart.className="gCopy";chart.textContent="عرض الرسم البياني";chart.onclick=()=>openChart(m.chart);el.append(chart);}}box.append(el);});
  box.scrollTop=box.scrollHeight;gSave();
 }
 function aiRefresh(){if(gCurrent)gCurrent.context={};}
@@ -1460,6 +1463,7 @@ function gLabel(x){return getName(x.r,x.i)+" — "+(getCode(x.r)||"بدون رق
 function gCard(x){return gLabel(x)+"\n\n"+headers.map((h,i)=>h+": "+(String(x.r[i]??"").trim()||"غير متوفر")).join("\n");}
 function gDistance(a,b){let d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,d[j]+1,d[j-1]+(a[i-1]!==b[j-1]));d=n;}return d[b.length];}
 function gAnswer(question,ctx){
+ ctx.chart=null;
  if(!customers.length)return "استورد ملف الزبائن أولاً من قسم استيراد Excel";
  const q=gn(question), words=gDigits(question).split(/\s+/).map(gn).filter(Boolean);
  const all=customers.map((r,i)=>({r,i}));
@@ -1486,6 +1490,7 @@ function gAnswer(question,ctx){
  ctx.rep=rr;const day=DAYS[days[0]];
  if(!getDayColumnsForUse().length)return "حدد أعمدة الزيارة من صفحة الاستيراد أولاً";
  const hits=all.filter(x=>getRep(x.r)===rr&&dayMatches(x.r,day));
+ ctx.chart={title:rr+" — "+day,labels:["عدد الزبائن"],rows:[{name:day,values:[hits.length]}]};
  return rr+" — "+day+"\nعدد الزبائن: "+hits.length+"\n"+hits.map((x,i)=>(i+1)+" — "+gLabel(x)).join("\n");
  }
  let hits=all.filter(x=>{const n=gn(getName(x.r,x.i));return n.length>=3&&q.includes(n);});
@@ -1508,6 +1513,7 @@ function gAnswer(question,ctx){
  if(debt){const c=gCol(/رصيد|ذمم|مديوني/);if(c<0)return "لا يوجد عمود رصيد معروف";
  const valid=scope.filter(x=>gValid(x.r[c])).sort((a,b)=>gNum(b.r[c])-gNum(a.r[c]));
  if(!valid.length)return "لا توجد أرصدة رقمية متوفرة";
+ ctx.chart={title:title+" — الأرصدة",labels:[headers[c]],rows:valid.slice(0,20).map(x=>({name:getName(x.r,x.i),values:[gNum(x.r[c])]}))};
  return title+"\nعمود "+headers[c]+"\nالإجمالي: "+gf(valid.reduce((t,x)=>t+gNum(x.r[c]),0))+"\n"+valid.slice(0,10).map(x=>gLabel(x)+": "+gf(gNum(x.r[c]))).join("\n")+"\nقيم ناقصة: "+(scope.length-valid.length);}
  if(sales){
  const a=getYearColumn(2025),b=getYearColumn(2026);
@@ -1518,6 +1524,7 @@ function gAnswer(question,ctx){
  let text=title+"\n"+headers[a]+": "+gf(total.a)+" شيكل\n"+headers[b]+": "+gf(total.b)+" شيكل\nالفرق: "+gf(total.b-total.a)+" شيكل\nالانحراف: "+(total.a?gf((total.b-total.a)/total.a*100)+"%":"غير متاح")+"\nالمتبقي لمعادلة 2025: "+gf(Math.max(0,total.a-total.b))+" شيكل";
  const groups=new Map();data.forEach(x=>{const name=getRep(x.r)||"غير محدد",g=groups.get(name)||{a:0,b:0};g.a+=x.a;g.b+=x.b;groups.set(name,g);});
  if(!selected&&!rep){text+="\n\nالمندوبون حسب أكبر نقص بالقيمة:\n"+[...groups].sort((x,y)=>(y[1].a-y[1].b)-(x[1].a-x[1].b)).map(([n,g])=>n+" — الفرق "+gf(g.b-g.a)).join("\n");}
+ ctx.chart={title:title+" — المبيعات",labels:["2025","2026"],rows:selected?[{name:getName(selected.r,selected.i),values:[total.a,total.b]}]:rep?data.slice().sort((x,y)=>y.b-x.b).slice(0,20).map(x=>({name:getName(x.r,x.i),values:[x.a,x.b]})):[...groups].map(([name,g])=>({name,values:[g.a,g.b]}))};
  const down=data.filter(x=>x.a>x.b).sort((x,y)=>(y.a-y.b)-(x.a-x.b));
  if(!selected){text+="\n\nأولوية متابعة الزبائن حسب أكبر نقص:\n"+(down.slice(0,10).map(x=>gLabel(x)+" — نقص "+gf(x.a-x.b)).join("\n")||"لا يوجد تراجع في الصفوف المكتملة");}
  return text+"\n\nصفوف مكتملة: "+data.length+" | ناقصة: "+(scope.length-data.length)+"\nتأكد من تطابق فترات المقارنة";
@@ -1531,8 +1538,21 @@ gChats=gChats.filter(c=>c&&Array.isArray(c.messages)&&c.id);
 if(gChats.length){gCurrent=gChats[0];gCurrent.context={};gRender();}else gNew();
 $("gNew").onclick=()=>{if(!gBusy)gNew();};
 $("gHistory").onchange=()=>{if(gBusy)return;gCurrent=gChats.find(c=>c.id===$("gHistory").value)||gCurrent;gCurrent.context={};gRender();};
-$("gForm").onsubmit=e=>{e.preventDefault();const input=$("gQuestion"),q=input.value.trim();if(!q)return;input.value="";if(!gCurrent)gNew();gCurrent.context ||= {};gCurrent.messages.push({role:"user",text:q});let answer;try{answer=gAnswer(q,gCurrent.context);}catch(e){answer="تعذر تحليل السؤال. تحقق من البيانات وحاول مرة أخرى.";}gCurrent.messages.push({role:"bot",text:answer});gRender();};
+$("gForm").onsubmit=e=>{e.preventDefault();const input=$("gQuestion"),q=input.value.trim();if(!q)return;input.value="";if(!gCurrent)gNew();gCurrent.context ||= {};gCurrent.messages.push({role:"user",text:q});let answer;try{answer=gAnswer(q,gCurrent.context);}catch(e){answer="تعذر تحليل السؤال. تحقق من البيانات وحاول مرة أخرى.";}gCurrent.messages.push({role:"bot",text:answer,chart:gCurrent.context.chart||null});gRender();};
 $("gSuggestions").onclick=e=>{if(e.target.tagName==="BUTTON"){$("gQuestion").value=e.target.textContent==="ابحث عن زبون"?"ابحث عن ":e.target.textContent;$("gQuestion").focus();}};
+
+$("gDelete").onclick=()=>{if(!confirm("حذف المحادثة الحالية نهائياً؟"))return;gChats=gChats.filter(c=>c.id!==gCurrent.id);if(gChats.length){gCurrent=gChats[0];gCurrent.context={};gRender();}else gNew();$("gQuestion").value="";};
+$("gDeleteAll").onclick=()=>{if(!confirm("حذف جميع المحادثات نهائياً؟"))return;gChats=[];gNew();$("gQuestion").value="";};
+function openChart(chart,navigate=true){
+ $("chartTitle").textContent=chart.title;const box=$("chartBody");box.replaceChildren();
+ if(!chart.rows.length){box.textContent="لا توجد بيانات رقمية متاحة للرسم";if(navigate)showScreen("chartPage");return;}
+ const max=Math.max(1,...chart.rows.flatMap(r=>r.values.map(v=>Math.abs(v))));
+ const note=document.createElement("p");note.className="muted";note.textContent="عدد الفئات المعروضة: "+chart.rows.length;box.append(note);
+ chart.rows.forEach(r=>{const row=document.createElement("div");row.className="chartRow";const h=document.createElement("strong");h.textContent=r.name;row.append(h);r.values.forEach((v,i)=>{const label=document.createElement("div");label.className="chartLabel";label.textContent=chart.labels[i]+" — "+gf(v);const track=document.createElement("div");track.className="chartTrack";const bar=document.createElement("div");bar.className="chartBar "+(v<0?"chartNegative":i===0&&r.values.length>1?"old":"");bar.style.width=(Math.abs(v)/max*100)+"%";track.append(bar);row.append(label,track);});box.append(row);});if(navigate)showScreen("chartPage");
+}
+function chartOverview(byRep){const a=getYearColumn(2025),b=getYearColumn(2026),map=new Map();if(a>=0&&b>=0)customers.forEach((r,i)=>{if(!gValid(r[a])||!gValid(r[b]))return;const name=byRep?(getRep(r)||"غير محدد"):getName(r,i)+" — "+getCode(r);const v=map.get(name)||[0,0];v[0]+=gNum(r[a]);v[1]+=gNum(r[b]);map.set(name,v);});let rows=[...map].map(([name,values])=>({name,values})).sort((x,y)=>y.values[1]-x.values[1]);if(!byRep)rows=rows.slice(0,20);openChart({title:byRep?"مبيعات المندوبين":"أعلى 20 زبون حسب مبيعات 2026",labels:["2025","2026"],rows},false);}
+$("chartReps").onclick=()=>chartOverview(true);$("chartCustomers").onclick=()=>chartOverview(false);$("chartPrint").onclick=()=>printReport($("chartTitle").textContent,`<style>.chartRow{break-inside:avoid;margin:10px 0}.chartTrack{height:18px;background:#edf2f5;direction:ltr}.chartBar{height:100%;background:#176b87;print-color-adjust:exact;-webkit-print-color-adjust:exact}.chartBar.old{background:#8297a8}.chartNegative{background:#c74747}</style>`+$("chartBody").innerHTML);
+
     loadSavedData();
   </script>
 </body>
