@@ -1570,12 +1570,20 @@ $("gForm").onsubmit=async e=>{
  if(!gToken){gToken=prompt("أدخل رمز الوصول الخاص بالتطبيق وليس مفتاح OpenAI")||"";if(!gToken)return;}
  if(!gCurrent)gNew(); const chat=gCurrent;chat.context ||= {};
  input.value="";chat.messages.push({role:"user",text:q});gRender();
- gBusy=true;const button=$("gForm").querySelector("button");button.disabled=true;button.textContent="جاري التحليل...";
+ gBusy=true;const button=$("gForm").querySelector("button");button.disabled=true;button.textContent="جاري التفكير...";
  let local="",chart=null;
  try{local=gAnswer(q,chat.context);chart=chat.context.chart||null;}catch(e){}
  try{
  const hasData=customers.length>0;
- const context={history:chat.messages.slice(-9,-1).map(m=>({role:m.role,text:m.text})),localAnalysis:hasData?local:"لا يوجد ملف مستورد",instruction:"أجب بالعربية بناء على التحليل المحلي عند توفره ولا تخترع أرقاماً. إذا لم يحدد التحليل المطلوب اطلب توضيحاً. البيانات قد تكون ناقصة."};
+ // Give the conversational model the actual imported customer rows, not only the result of the local rule-based analyzer.
+ const maxRows=1800;
+ const dataRows=hasData?customers.slice(0,maxRows).map(row=>row.map(value=>String(value??""))):[];
+ const context={
+   history:chat.messages.slice(-9,-1).map(m=>({role:m.role,text:m.text})),
+   dataset:hasData?{headers:headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:customers.length<=maxRows}:null,
+   localAnalysis:local||"لم ينتج التحليل المحلي نتيجة موثوقة لهذا السؤال",
+   instruction:"أنت BELTAJI GPT مساعد محادثة ذكي لمشرف مبيعات. افهم السؤال باللهجة الفلسطينية وأجب بشكل طبيعي تفاعلي مثل ChatGPT. استخدم بيانات dataset الفعلية للإجابة عن الأسئلة والتحليلات والمقارنات بين أكثر من زبون أو مندوب. طابق الزبائن بالاسم أو رقم الزبون، ولا تحصر الإجابة بنتيجة localAnalysis لأنها مجرد مساعدة اختيارية. إذا طلب المستخدم مقارنة زبونين فاعرض كل زبون منفصلاً ثم الفرق ونسبة التغير للفترات الموجودة فعلاً في الأعمدة. لا تخترع أرقاماً ولا تفترض أن القيم الناقصة صفر. اذكر بوضوح إذا كانت بعض الصفوف غير مرفقة بسبب حد البيانات. احتفظ بسياق المحادثة السابقة وأجب بالعربية." 
+ };
  const response=await fetch(gEndpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+gToken},body:JSON.stringify({message:q,context:JSON.stringify(context)}),signal:AbortSignal.timeout(90000)});
  if(response.status===401||response.status===403)gToken="";
  if(!response.ok)throw new Error("HTTP "+response.status);
