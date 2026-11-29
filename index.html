@@ -1503,6 +1503,30 @@ function gAnswer(question,ctx){
  const terms=words.filter(w=>w.length>=3&&!/^(طلب|مبيعات|مبيع|اعطيني|بدي|كم|شو|سنه|السنه|المندوبين|المبيعات|الزبائن|الزبون|تقرير|ملخص|مقارنه|كل|2025|2026)$/.test(w));
  if(terms.length) {const matches=all.filter(x=>terms.every(w=>gn(getName(x.r,x.i)).includes(w)));if(matches.length)hits=matches;}
  }
+ // مقارنة زبونين أو أكثر عندما يذكر المستخدم أسماءهم صراحة في السؤال
+ const compareIntent=/مقارنه|قارن|بين/.test(q) && sales;
+ if(compareIntent){
+   const named=[]; const seen=new Set();
+   all.forEach(x=>{
+     const name=gn(getName(x.r,x.i));
+     const code=String(getCode(x.r)||"");
+     const key=code||name;
+     if(name.length>=3 && q.includes(name) && !seen.has(key)) { seen.add(key); named.push(x); }
+   });
+   if(named.length>=2){
+     const a=getYearColumn(2025), b=getYearColumn(2026);
+     if(a<0||b<0)return "لا تتوفر أعمدة مبيعات 2025 و2026 في الملف";
+     const results=named.map(x=>({x,a:gValid(x.r[a])?gNum(x.r[a]):null,b:gValid(x.r[b])?gNum(x.r[b]):null}));
+     const lines=results.map(v=>{
+       const name=getName(v.x.r,v.x.i);
+       if(v.a===null||v.b===null)return name+"\nبيانات المقارنة غير مكتملة";
+       const diff=v.b-v.a, pct=v.a?(diff/v.a)*100:null;
+       return name+"\nمبيعات 2025: "+gf(v.a)+" شيكل\nمبيعات 2026: "+gf(v.b)+" شيكل\nالفرق: "+(diff>0?"زيادة ":diff<0?"نقص ":"ثبات ")+gf(Math.abs(diff))+" شيكل\nالانحراف: "+(pct===null?"غير متاح":gf(pct)+"%");
+     });
+     ctx.chart={title:"مقارنة مبيعات الزبائن",labels:["2025","2026"],rows:results.filter(v=>v.a!==null&&v.b!==null).map(v=>({name:getName(v.x.r,v.x.i),values:[v.a,v.b]}))};
+     return "مقارنة مبيعات الزبائن\n\n"+lines.join("\n\n")+"\n\nملاحظة: المقارنة حسب الأرقام الموجودة في ملف المبيعات المستورد";
+   }
+ }
  if(hits.length>1)return "وجدت "+hits.length+" زبون مطابق\nحدد الاسم أو الرقم:\n"+hits.slice(0,30).map(gLabel).join("\n")+(hits.length>30?"\nتم عرض أول 30 نتيجة":"");
  if(hits.length===1){ctx.code=getCode(hits[0].r);ctx.name=getName(hits[0].r,hits[0].i);ctx.rep="";if(!sales&&!debt)return gCard(hits[0]);}
  if(rep){ctx.rep=rep;ctx.code="";ctx.name="";}
