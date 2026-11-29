@@ -362,16 +362,21 @@ if ("serviceWorker" in navigator) {
     </section>
 
     <section id="assistantPage" class="hidden">
-<div class="card">
-<div class="row"><h2>BELTAJI GPT</h2><button id="gNew">محادثة جديدة</button></div>
-
-<div class="actions"><button id="gDelete" class="gDelete">حذف المحادثة</button><button id="gDeleteAll" class="gDelete">حذف الكل</button></div><select id="gHistory" class="select" aria-label="المحادثات السابقة"></select>
-<p class="notice">تجري معالجة السؤال وملخص التحليل عبر خادم الذكاء الاصطناعي الخارجي. استخدم بيانات تجريبية فقط حتى اعتماد مشاركة بيانات الشركة.</p><div id="gChat" aria-live="polite"></div>
-<div class="actions" id="gSuggestions">
-<button>ابحث عن زبون</button><button>مبيعات المندوبين</button><button>مين لازم أتابع</button><button>قارن مبيعات 2025 و2026</button>
-</div>
-<form id="gForm" class="actions"><input id="gQuestion" class="search" autocomplete="off" placeholder="اسأل عن زبون أو ثلاجة أو زيارة أو مبيعات"><button class="primary">إرسال</button></form>
-</div></section>
+      <div class="assistant-shell">
+        <div class="assistant-topbar">
+          <div class="assistant-brand"><div class="assistant-avatar">BA</div><div><h2>BELTAJI GPT</h2><p>مساعدك الذكي لتحليل المبيعات</p></div></div>
+          <div class="assistant-tools"><button id="gExportPdf" class="export-chat">تصدير المحادثة PDF</button><button id="gNew" class="new-chat">+ محادثة جديدة</button></div>
+        </div>
+        <div class="assistant-history"><label for="gHistory">المحادثات السابقة</label><select id="gHistory" class="select" aria-label="المحادثات السابقة"></select><button id="gDelete" class="gDelete">حذف الحالية</button><button id="gDeleteAll" class="gDelete">حذف الكل</button></div>
+        <div id="gChat" aria-live="polite"></div>
+        <div class="assistant-composer-wrap">
+          <div class="assistant-hint">اسألني عن زبون أو مندوب أو مبيعاتك — وتابع الحديث بشكل طبيعي</div>
+          <div class="actions" id="gSuggestions"><button>قارن مبيعات الطحان مول والخليل مول</button><button>مين لازم أتابع اليوم؟</button><button>حلل مبيعات شهر 11</button></div>
+          <form id="gForm" class="assistant-composer"><textarea id="gQuestion" rows="1" autocomplete="off" placeholder="اكتب رسالتك إلى بلتاجي GPT..."></textarea><button class="primary" aria-label="إرسال">إرسال</button></form>
+          <div class="assistant-footnote">قدّم بياناتك وتحليلاتك بدقة — راجع الأرقام قبل اعتمادها</div>
+        </div>
+      </div>
+    </section>
     <section id="chartPage" class="hidden"><div class="card"><h2 id="chartTitle">الرسم البياني</h2><div class="actions"><button id="chartReps">مبيعات المندوبين</button><button id="chartCustomers">أعلى 20 زبون</button></div><div id="chartBody"></div><button id="chartPrint" class="primary">تصدير PDF</button></div></section>
     <section id="importPage" class="hidden">
       <div class="card">
@@ -1209,7 +1214,30 @@ if ("serviceWorker" in navigator) {
             @media print {
               html, body { width:297mm; height:210mm; }
             }
-          </style>
+        
+    /* BELTAJI GPT conversational workspace */
+    #assistantPage{padding:0 0 18px}
+    .assistant-shell{background:#fff;border:1px solid #e1e9ee;border-radius:22px;overflow:hidden;min-height:calc(100dvh - 125px);display:flex;flex-direction:column;box-shadow:0 8px 30px #123c5a0c}
+    .assistant-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#fff,#f5fafc)}
+    .assistant-brand{display:flex;align-items:center;gap:11px}.assistant-avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:white;font-weight:bold;background:linear-gradient(135deg,#123c5a,#1b829b)}
+    .assistant-brand h2{margin:0;color:var(--navy)}.assistant-brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+    .assistant-tools{display:flex;gap:7px;flex-wrap:wrap}.assistant-tools button,.assistant-history button{font-size:12px;padding:9px 11px;border-radius:10px}.export-chat{background:#eaf3f6;color:var(--navy)}.new-chat{background:var(--navy);color:white}
+    .assistant-history{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fbfcfd}.assistant-history label{white-space:nowrap;margin:0}.assistant-history select{flex:1;min-width:100px;padding:9px}
+    #gChat{flex:1;min-height:300px;max-height:none;overflow:auto;padding:22px clamp(12px,4vw,44px);display:flex;flex-direction:column;gap:16px;background:#fff}
+    .gBubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;padding:14px 17px;border-radius:18px;max-width:min(88%,760px);font-size:14px}
+    .gUser{align-self:flex-start;background:#123c5a;color:#fff;border-bottom-right-radius:5px}
+    .gBot{align-self:flex-end;width:min(92%,820px);max-width:820px;background:#f6f9fb;border:1px solid #e5edf1;border-bottom-left-radius:5px;box-shadow:none}
+    .gBot h3{color:var(--navy);margin:5px 0 10px;padding-bottom:7px;border-bottom:1px solid #e1e9ee}.gMetric{display:flex;justify-content:space-between;gap:14px;padding:8px 2px;border-bottom:1px solid #e8eef1}.gLine{padding:5px 0}
+    .gCopy{display:none!important}
+    .assistant-composer-wrap{position:sticky;bottom:0;padding:12px clamp(12px,4vw,36px) 10px;background:#fff;border-top:1px solid var(--line)}
+    .assistant-hint{font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center}
+    #gSuggestions{display:flex;gap:7px;overflow-x:auto;flex-wrap:nowrap;margin:0 0 9px;padding-bottom:2px}#gSuggestions button{white-space:nowrap;background:#f0f6f8;color:var(--navy);border:1px solid #e0ebef;font-size:12px;padding:8px 11px}
+    .assistant-composer{display:flex;align-items:flex-end;gap:9px;padding:8px;border:1px solid #cbdbe2;border-radius:17px;background:#fff;box-shadow:0 3px 14px #123c5a0b}
+    #gQuestion{flex:1;min-width:0;resize:none;border:0;outline:0;padding:10px 8px;max-height:130px;font:inherit;line-height:1.6;background:transparent}
+    .assistant-composer button{min-width:76px;border-radius:12px;padding:11px 15px}.assistant-footnote{text-align:center;font-size:10px;color:#8997a0;margin-top:7px}
+    @media(max-width:600px){.assistant-shell{min-height:calc(100dvh - 105px);border-radius:14px}.assistant-topbar{padding:12px}.assistant-tools{gap:5px}.assistant-tools button{font-size:11px;padding:8px}.assistant-history{padding:9px;gap:5px;flex-wrap:wrap}.assistant-history label{display:none}.assistant-history select{flex-basis:100%;order:-1}.assistant-history button{flex:1}.gBubble{max-width:96%;font-size:14px;padding:12px}.gBot{width:96%}#gChat{padding:14px 10px;min-height:260px}.assistant-composer button{min-width:62px}}
+
+  </style>
         </head>
         <body>
           <div class="sheet" id="sheet">
@@ -1446,12 +1474,25 @@ function gNew(){gCurrent={id:String(Date.now())+Math.random(),messages:[],contex
 function gRender(){
  const box=$("gChat");box.replaceChildren();
  $("gHistory").replaceChildren(...gChats.map(c=>new Option(c.messages.find(m=>m.role==="user")?.text?.slice(0,55)||"محادثة جديدة",c.id)));
- $("gHistory").value=gCurrent.id;
- const messages=gCurrent.messages.length?gCurrent.messages:[{role:"bot",text:"أهلاً بك في BELTAJI GPT\nاسألني عن زبون أو رقم ثلاجة أو زيارات مندوب أو مقارنة المبيعات"}];
- messages.forEach(m=>{const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");if(m.role==="user")el.textContent=m.text;else {String(m.text??"").split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});}
- if(m.role==="bot"){const btn=document.createElement("button");btn.className="gCopy";btn.textContent="نسخ";btn.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);btn.textContent="تم النسخ";}catch(e){btn.textContent="حدد النص للنسخ";}};el.append(btn);const pdf=document.createElement("button");pdf.className="gCopy";pdf.textContent="تصدير PDF";pdf.onclick=()=>printReport("BELTAJI GPT",el.innerHTML);el.append(pdf);if(m.chart?.rows?.length){const chart=document.createElement("button");chart.className="gCopy";chart.textContent="عرض الرسم البياني";chart.onclick=()=>openChart(m.chart);el.append(chart);}}box.append(el);});
+ if(gCurrent) $("gHistory").value=gCurrent.id;
+ const messages=gCurrent?.messages?.length?gCurrent.messages:[{role:"bot",text:"أهلاً فيك 👋\nأنا بلتاجي GPT\nاسألني عن المبيعات والزبائن والمندوبين، وبنقدر نكمل النقاش خطوة بخطوة"}];
+ messages.forEach(m=>{
+   const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");
+   if(m.role==="user")el.textContent=m.text;
+   else {String(m.text??"").split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});
+     if(m.chart?.rows?.length){const chart=document.createElement("button");chart.className="gCopy";chart.style.display="inline-block";chart.textContent="عرض الرسم البياني";chart.onclick=()=>openChart(m.chart);el.append(chart);}
+   }
+   box.append(el);
+ });
  box.scrollTop=box.scrollHeight;gSave();
 }
+function exportGptConversation(){
+ const msgs=gCurrent?.messages||[];if(!msgs.length){alert("المحادثة الحالية فارغة");return;}
+ const body=msgs.map(m=>`<article class="msg ${m.role==='user'?'user':'bot'}"><div class="role">${m.role==='user'?'أنت':'BELTAJI GPT'}</div><div class="content">${esc(m.text).replace(/\n/g,'<br>')}</div></article>`).join('');
+ const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة لتصدير PDF");return;}
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>BELTAJI GPT — المحادثة</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,Tahoma,sans-serif;color:#203442;line-height:1.85;margin:0}.head{border-bottom:3px solid #176b87;padding-bottom:12px;margin-bottom:20px}.head h1{color:#123c5a;margin:0;font-size:22px}.head p{color:#71808c;margin:4px 0 0;font-size:11px}.msg{padding:12px 15px;margin:0 0 13px;border-radius:10px;break-inside:avoid}.user{background:#edf4f7;border-right:4px solid #176b87}.bot{background:#f8fafb;border-right:4px solid #123c5a}.role{font-weight:bold;color:#123c5a;margin-bottom:5px;font-size:12px}.content{font-size:12px;white-space:normal;overflow-wrap:anywhere}.foot{margin-top:22px;padding-top:8px;border-top:1px solid #dce5ea;color:#71808c;font-size:10px;text-align:center}</style></head><body><header class="head"><h1>BELTAJI GPT</h1><p>تقرير المحادثة الكامل · ${new Date().toLocaleString('ar-PS')}</p></header>${body}<footer class="foot">تم إنشاء التقرير بواسطة BELTAJI AI</footer><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();
+}
+
 function aiRefresh(){if(gCurrent)gCurrent.context={};}
 const gDigits=s=>String(s??"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));
 const gn=s=>normalize(gDigits(s));
@@ -1559,8 +1600,11 @@ function gAnswer(question,ctx){
  return "ما قدرت أحدد المطلوب من البيانات\nجرب اسم الزبون أو رقم الثلاجة أو اسم المندوب مع يوم الزيارة أو سؤال عن المبيعات والأرصدة";
 }
 gChats=gChats.filter(c=>c&&Array.isArray(c.messages)&&c.id);
-if(gChats.length){gCurrent=gChats[0];gCurrent.context={};gRender();}else gNew();
+if(gChats.length){gCurrent=gChats[0];gCurrent.context ||= {};gRender();}else gNew();
 $("gNew").onclick=()=>{if(!gBusy)gNew();};
+$("gExportPdf").onclick=exportGptConversation;
+$("gQuestion").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("gForm").requestSubmit();}});
+$("gQuestion").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px";});
 $("gHistory").onchange=()=>{if(gBusy)return;gCurrent=gChats.find(c=>c.id===$("gHistory").value)||gCurrent;gCurrent.context={};gRender();};
 const gEndpoint="https://beltaji-ai-v2.onrender.com/api/chat";
 let gToken="";
@@ -1576,11 +1620,16 @@ $("gForm").onsubmit=async e=>{
  try{
  const hasData=customers.length>0;
  // Give the conversational model the actual imported customer rows, not only the result of the local rule-based analyzer.
- const maxRows=1800;
- const dataRows=hasData?customers.slice(0,maxRows).map(row=>row.map(value=>String(value??""))):[];
+ const queryNorm=gn(q);
+ const queryTerms=queryNorm.split(/\s+/).filter(t=>t.length>=3 && !/^(مبيعات|قارن|مقارنه|بين|اعطيني|بدي|شو|كم|حلل|تحليل|زبون|الزبائن|مندوب|المندوبين|لسنه|سنه|2025|2026)$/.test(t));
+ let relevant=customers.map((row,index)=>({row,index,score:queryTerms.reduce((n,t)=>n+(gn(getName(row,index)).includes(t)||gn(getCode(row)).includes(t)?1:0),0)}));
+ const matched=relevant.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ const broad=/كل|جميع|اجمالي|إجمالي|المندوبين|الزبائن|تقرير شامل|ملخص شامل/.test(q);
+ const chosen=matched.length>=1?matched.slice(0,350):broad?relevant.slice(0,350):relevant.slice(0,180);
+ const dataRows=hasData?chosen.map(x=>x.row.map(value=>String(value??""))):[];
  const context={
-   history:chat.messages.slice(-9,-1).map(m=>({role:m.role,text:m.text})),
-   dataset:hasData?{headers:headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:customers.length<=maxRows}:null,
+   history:chat.messages.slice(-13,-1).map(m=>({role:m.role,text:m.text})),
+   dataset:hasData?{headers:headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:dataRows.length===customers.length,selection:matched.length?"مطابقة كلمات السؤال مع أسماء/أرقام الزبائن":"عينة من البيانات؛ قد لا تشمل كل الصفوف"}:null,
    localAnalysis:local||"لم ينتج التحليل المحلي نتيجة موثوقة لهذا السؤال",
    instruction:"أنت BELTAJI GPT مساعد محادثة ذكي لمشرف مبيعات. افهم السؤال باللهجة الفلسطينية وأجب بشكل طبيعي تفاعلي مثل ChatGPT. استخدم بيانات dataset الفعلية للإجابة عن الأسئلة والتحليلات والمقارنات بين أكثر من زبون أو مندوب. طابق الزبائن بالاسم أو رقم الزبون، ولا تحصر الإجابة بنتيجة localAnalysis لأنها مجرد مساعدة اختيارية. إذا طلب المستخدم مقارنة زبونين فاعرض كل زبون منفصلاً ثم الفرق ونسبة التغير للفترات الموجودة فعلاً في الأعمدة. لا تخترع أرقاماً ولا تفترض أن القيم الناقصة صفر. اذكر بوضوح إذا كانت بعض الصفوف غير مرفقة بسبب حد البيانات. احتفظ بسياق المحادثة السابقة وأجب بالعربية." 
  };
@@ -1589,12 +1638,12 @@ $("gForm").onsubmit=async e=>{
  if(!response.ok)throw new Error("HTTP "+response.status);
  const data=await response.json();if(typeof data.reply!=="string"||!data.reply.trim())throw new Error("رد فارغ");
  chat.messages.push({role:"bot",text:data.reply.replace(/\*\*/g,""),chart});
- }catch(error){chat.messages.push({role:"bot",text:"تعذر الاتصال بالذكاء الاصطناعي ("+error.message+")"+(local?"\n\nنتيجة التحليل المحلي:\n"+local:""),chart});}
+ }catch(error){chat.messages.push({role:"bot",text:"تعذر إرسال الرسالة إلى المساعد حالياً\nرمز الخطأ: "+error.message+"\nجرّب مرة ثانية أو أرسل سؤالاً أقصر",chart});}
  finally{gBusy=false;button.disabled=false;button.textContent="إرسال";if(gCurrent===chat)gRender();else gSave();}
 };
 $("gSuggestions").onclick=e=>{if(e.target.tagName==="BUTTON"){$("gQuestion").value=e.target.textContent==="ابحث عن زبون"?"ابحث عن ":e.target.textContent;$("gQuestion").focus();}};
 
-$("gDelete").onclick=()=>{if(gBusy)return;if(!confirm("حذف المحادثة الحالية نهائياً؟"))return;gChats=gChats.filter(c=>c.id!==gCurrent.id);if(gChats.length){gCurrent=gChats[0];gCurrent.context={};gRender();}else gNew();$("gQuestion").value="";};
+$("gDelete").onclick=()=>{if(gBusy)return;if(!confirm("حذف المحادثة الحالية نهائياً؟"))return;gChats=gChats.filter(c=>c.id!==gCurrent.id);if(gChats.length){gCurrent=gChats[0];gCurrent.context ||= {};gRender();}else gNew();$("gQuestion").value="";};
 $("gDeleteAll").onclick=()=>{if(gBusy)return;if(!confirm("حذف جميع المحادثات نهائياً؟"))return;gChats=[];gNew();$("gQuestion").value="";};
 function openChart(chart,navigate=true){
  $("chartTitle").textContent=chart.title;const box=$("chartBody");box.replaceChildren();
