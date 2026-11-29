@@ -364,16 +364,16 @@ if ("serviceWorker" in navigator) {
     <section id="assistantPage" class="hidden">
       <div class="assistant-shell">
         <div class="assistant-topbar">
-          <div class="assistant-brand"><div class="assistant-avatar">BA</div><div><h2>BELTAJI GPT</h2><p>مساعدك الذكي لتحليل المبيعات</p></div></div>
-          <div class="assistant-tools"><button id="gExportPdf" class="export-chat">تصدير المحادثة PDF</button><button id="gNew" class="new-chat">+ محادثة جديدة</button></div>
+          <div class="assistant-brand"><div class="assistant-avatar">BA</div><div><h2>BELTAJI GPT</h2><p>مساعدك الذكي</p></div></div>
+          <button id="gExportPdf" class="export-chat" title="تصدير المحادثة PDF" aria-label="تصدير PDF">PDF</button>
         </div>
-        <div class="assistant-history"><label for="gHistory">المحادثات السابقة</label><select id="gHistory" class="select" aria-label="المحادثات السابقة"></select><button id="gDelete" class="gDelete">حذف الحالية</button><button id="gDeleteAll" class="gDelete">حذف الكل</button></div>
         <div id="gChat" aria-live="polite"></div>
         <div class="assistant-composer-wrap">
-          <div class="assistant-hint">اسألني عن زبون أو مندوب أو مبيعاتك — وتابع الحديث بشكل طبيعي</div>
-          <div class="actions" id="gSuggestions"><button>قارن مبيعات الطحان مول والخليل مول</button><button>مين لازم أتابع اليوم؟</button><button>حلل مبيعات شهر 11</button></div>
-          <form id="gForm" class="assistant-composer"><textarea id="gQuestion" rows="1" autocomplete="off" placeholder="اكتب رسالتك إلى بلتاجي GPT..."></textarea><button class="primary" aria-label="إرسال">إرسال</button></form>
-          <div class="assistant-footnote">قدّم بياناتك وتحليلاتك بدقة — راجع الأرقام قبل اعتمادها</div>
+          <form id="gForm" class="assistant-composer">
+            <textarea id="gQuestion" rows="1" autocomplete="off" placeholder="اسأل بلتاجي GPT..."></textarea>
+            <button class="primary" aria-label="إرسال" title="إرسال">إرسال</button>
+          </form>
+          <div class="assistant-footnote">BELTAJI GPT · تحليل المبيعات ومعلومات الإنترنت</div>
         </div>
       </div>
     </section>
@@ -1237,6 +1237,45 @@ if ("serviceWorker" in navigator) {
     .assistant-composer button{min-width:76px;border-radius:12px;padding:11px 15px}.assistant-footnote{text-align:center;font-size:10px;color:#8997a0;margin-top:7px}
     @media(max-width:600px){.assistant-shell{min-height:calc(100dvh - 105px);border-radius:14px}.assistant-topbar{padding:12px}.assistant-tools{gap:5px}.assistant-tools button{font-size:11px;padding:8px}.assistant-history{padding:9px;gap:5px;flex-wrap:wrap}.assistant-history label{display:none}.assistant-history select{flex-basis:100%;order:-1}.assistant-history button{flex:1}.gBubble{max-width:96%;font-size:14px;padding:12px}.gBot{width:96%}#gChat{padding:14px 10px;min-height:260px}.assistant-composer button{min-width:62px}}
 
+
+    /* Minimal ChatGPT-like BELTAJI GPT interface */
+    body.gpt-active{overflow:hidden;background:#f7f8fa}
+    body.gpt-active>header{display:none}
+    body.gpt-active main.container{max-width:none;width:100%;margin:0;padding:0}
+    body.gpt-active #assistantPage{display:block!important;padding:0;margin:0;height:100dvh}
+    body.gpt-active #assistantPage.hidden{display:none!important}
+    .assistant-shell{height:100dvh;min-height:100dvh;border:0;border-radius:0;box-shadow:none;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+    .assistant-topbar{height:64px;min-height:64px;padding:10px clamp(14px,3vw,34px);background:#fff;border-bottom:1px solid #e8eaed}
+    .assistant-brand{gap:10px}.assistant-avatar{width:36px;height:36px;border-radius:50%;font-size:12px}
+    .assistant-brand h2{font-size:17px;color:#202123}.assistant-brand p{display:none}
+    .assistant-tools{display:none}.export-chat{border:1px solid #e3e5e8;background:#fff;color:#4b5563;border-radius:10px;padding:7px 11px;font-size:12px}
+    #gChat{flex:1;min-height:0;max-height:none;width:100%;overflow-y:auto;padding:28px 18px 36px;display:flex;flex-direction:column;gap:22px;background:#fff;scroll-behavior:smooth}
+    .gBubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;padding:0;border-radius:0;max-width:min(850px,92%);font-size:16px}
+    .gUser{align-self:flex-end;background:#f1f3f5;color:#202123;padding:12px 17px;border-radius:20px;max-width:min(760px,88%)}
+    .gBot{align-self:flex-start;width:min(850px,94%);max-width:850px;background:transparent;border:0;color:#202123;box-shadow:none;padding:3px 0}
+    .gBot a{color:#1769aa;text-decoration:underline;overflow-wrap:anywhere}
+    .gBot h3{font-size:17px;color:#202123;border:0;margin:8px 0;padding:0}
+    .gMetric{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #eceff1}
+    .gLine{padding:3px 0}
+    .assistant-composer-wrap{position:relative;bottom:auto;width:min(900px,calc(100% - 28px));margin:0 auto 22px;padding:0;background:transparent;border:0}
+    .assistant-composer{display:flex;align-items:flex-end;gap:10px;padding:12px 14px;border:1px solid #d9dde2;border-radius:26px;background:#fff;box-shadow:0 3px 14px #0000000d;min-height:66px}
+    #gQuestion{flex:1;min-width:0;resize:none;border:0;outline:0;padding:9px 8px;min-height:42px;max-height:190px;font:inherit;font-size:16px;line-height:1.6;background:transparent;color:#202123}
+    .assistant-composer button{min-width:48px;width:48px;height:44px;border-radius:50%;padding:0;font-size:0;background:#202123;position:relative}
+    .assistant-composer button:after{content:'↑';font-size:25px;color:#fff;line-height:1}
+    .assistant-composer button:disabled{opacity:.5}
+    .assistant-footnote{text-align:center;font-size:10px;color:#9aa0a6;margin-top:9px}
+    .gWelcome{margin:auto;text-align:center;color:#202123;font-size:24px;font-weight:600;padding:30px 12px}
+    .gWelcome small{display:block;font-size:14px;font-weight:400;color:#747b83;margin-top:9px}
+    @media(max-width:600px){
+      body.gpt-active main.container{padding:0}
+      .assistant-shell{height:100dvh;min-height:100dvh}
+      .assistant-topbar{height:56px;min-height:56px;padding:8px 14px}
+      #gChat{padding:22px 14px 28px;gap:18px}
+      .gBubble{font-size:15px;max-width:96%}.gUser{max-width:90%;padding:10px 14px}.gBot{width:96%}
+      .assistant-composer-wrap{width:calc(100% - 20px);margin-bottom:max(12px,env(safe-area-inset-bottom))}
+      .assistant-composer{min-height:60px;padding:8px 10px;gap:6px}
+      #gQuestion{font-size:16px;min-height:42px;padding:8px 5px}
+    }
   </style>
         </head>
         <body>
@@ -1287,6 +1326,9 @@ if ("serviceWorker" in navigator) {
     }
 
     function showScreen(page, push=true){
+      const wasAssistant=document.body.classList.contains("gpt-active");
+      document.body.classList.toggle("gpt-active",page==="assistantPage");
+      if(wasAssistant && page!=="assistantPage" && typeof gClearSession==="function") gClearSession();
       $("welcome").classList.toggle("hidden",page!=="welcome");
       $("menu").classList.toggle("hidden",page!=="menu");
       $("backHome").classList.toggle("hidden",page==="welcome");
@@ -1466,25 +1508,39 @@ matrix.forEach((row, r) => {
     });
 
 
-const gKey="beltaji_gpt_chats_v1";
-let gChats=[], gCurrent=null, gBusy=false;
-try {gChats=JSON.parse(localStorage.getItem(gKey)||"[]");if(!Array.isArray(gChats))gChats=[];}catch(e){}
-function gSave(){try{localStorage.setItem(gKey,JSON.stringify(gChats));}catch(e){$("gHistory").title="تعذر حفظ المحادثات محلياً";}}
-function gNew(){gCurrent={id:String(Date.now())+Math.random(),messages:[],context:{}};gChats.unshift(gCurrent);gRender();}
+let gCurrent={id:String(Date.now()),messages:[],context:{}}, gBusy=false;
+function gSave(){} // المحادثة مؤقتة ولا يتم حفظها على الجهاز
+function gClearSession(){
+ gCurrent={id:String(Date.now()),messages:[],context:{}};
+ const box=$("gChat");if(box)box.replaceChildren();
+ const input=$("gQuestion");if(input){input.value="";input.style.height="auto";}
+}
 function gRender(){
  const box=$("gChat");box.replaceChildren();
- $("gHistory").replaceChildren(...gChats.map(c=>new Option(c.messages.find(m=>m.role==="user")?.text?.slice(0,55)||"محادثة جديدة",c.id)));
- if(gCurrent) $("gHistory").value=gCurrent.id;
- const messages=gCurrent?.messages?.length?gCurrent.messages:[{role:"bot",text:"أهلاً فيك 👋\nأنا بلتاجي GPT\nاسألني عن المبيعات والزبائن والمندوبين، وبنقدر نكمل النقاش خطوة بخطوة"}];
- messages.forEach(m=>{
+ if(!gCurrent.messages.length){const welcome=document.createElement("div");welcome.className="gWelcome";welcome.textContent="كيف أقدر أساعدك اليوم؟";const small=document.createElement("small");small.textContent="اسأل عن المبيعات أو الزبائن أو أي معلومة تحتاجها";welcome.append(small);box.append(welcome);return;}
+ gCurrent.messages.forEach(m=>{
    const el=document.createElement("div");el.className="gBubble "+(m.role==="user"?"gUser":"gBot");
    if(m.role==="user")el.textContent=m.text;
-   else {String(m.text??"").split("\n").forEach((line,i)=>{if(!line.trim())return;const heading=i===0||line.endsWith(":");const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";const parts=line.match(/^([^:]+):\s*(.+)$/);if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}else node.textContent=line;el.append(node);});
+   else {
+     String(m.text??"").split("\n").forEach((line,i)=>{
+       if(!line.trim())return;
+       const heading=i===0||line.endsWith(":");
+       const node=document.createElement(heading?"h3":"div");node.className=heading?"":"gLine";
+       const parts=line.match(/^([^:]+):\s*(.+)$/);
+       if(parts&&!heading){node.className="gMetric";const label=document.createElement("span"),value=document.createElement("b");label.textContent=parts[1];value.textContent=parts[2];node.append(label,value);}
+       else {
+         // عرض روابط ومصادر الويب كرابط قابل للضغط
+         const re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>]+)/g;let last=0,match;
+         while((match=re.exec(line))){node.append(document.createTextNode(line.slice(last,match.index)));const a=document.createElement("a");a.href=match[2]||match[3];a.textContent=match[1]||match[3];a.target="_blank";a.rel="noopener noreferrer";node.append(a);last=re.lastIndex;}
+         node.append(document.createTextNode(line.slice(last)));
+       }
+       el.append(node);
+     });
      if(m.chart?.rows?.length){const chart=document.createElement("button");chart.className="gCopy";chart.style.display="inline-block";chart.textContent="عرض الرسم البياني";chart.onclick=()=>openChart(m.chart);el.append(chart);}
    }
    box.append(el);
  });
- box.scrollTop=box.scrollHeight;gSave();
+ box.scrollTop=box.scrollHeight;
 }
 function exportGptConversation(){
  const msgs=gCurrent?.messages||[];if(!msgs.length){alert("المحادثة الحالية فارغة");return;}
@@ -1599,28 +1655,27 @@ function gAnswer(question,ctx){
  if(rep){ctx.rep=rep;return "المندوب "+rep+"\nعدد الزبائن: "+scope.length+"\nاسأل عن مبيعاته أو حدد يوم الزيارة";}
  return "ما قدرت أحدد المطلوب من البيانات\nجرب اسم الزبون أو رقم الثلاجة أو اسم المندوب مع يوم الزيارة أو سؤال عن المبيعات والأرصدة";
 }
-gChats=gChats.filter(c=>c&&Array.isArray(c.messages)&&c.id);
-if(gChats.length){gCurrent=gChats[0];gCurrent.context ||= {};gRender();}else gNew();
-$("gNew").onclick=()=>{if(!gBusy)gNew();};
+gRender();
 $("gExportPdf").onclick=exportGptConversation;
 $("gQuestion").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("gForm").requestSubmit();}});
-$("gQuestion").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px";});
-$("gHistory").onchange=()=>{if(gBusy)return;gCurrent=gChats.find(c=>c.id===$("gHistory").value)||gCurrent;gCurrent.context={};gRender();};
+$("gQuestion").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,190)+"px";});
 const gEndpoint="https://beltaji-ai-v2.onrender.com/api/chat";
 let gToken="";
 $("gForm").onsubmit=async e=>{
  e.preventDefault(); if(gBusy)return;
  const input=$("gQuestion"),q=input.value.trim();if(!q)return;
  if(!gToken){gToken=prompt("أدخل رمز الوصول الخاص بالتطبيق وليس مفتاح OpenAI")||"";if(!gToken)return;}
- if(!gCurrent)gNew(); const chat=gCurrent;chat.context ||= {};
+ if(!gCurrent)gCurrent={id:String(Date.now()),messages:[],context:{}}; const chat=gCurrent;chat.context ||= {};
  input.value="";chat.messages.push({role:"user",text:q});gRender();
  gBusy=true;const button=$("gForm").querySelector("button");button.disabled=true;button.textContent="جاري التفكير...";
  let local="",chart=null;
  try{local=gAnswer(q,chat.context);chart=chat.context.chart||null;}catch(e){}
  try{
- const hasData=customers.length>0;
- // Give the conversational model the actual imported customer rows, not only the result of the local rule-based analyzer.
  const queryNorm=gn(q);
+ const salesIntent=/مبيع|زبون|زبائن|عميل|عملاء|مندوب|مندوبين|ثلاج|فريزر|رصيد|ذمم|زيارة|زيارات|تقرير|مقارن|انحراف|تراجع|مبيعات|مبيعاتي/.test(queryNorm);
+ const hasData=customers.length>0 && salesIntent;
+ // لا نرسل بيانات الزبائن في الأسئلة العامة أو أسئلة التصفح والوقت
+
  const queryTerms=queryNorm.split(/\s+/).filter(t=>t.length>=3 && !/^(مبيعات|قارن|مقارنه|بين|اعطيني|بدي|شو|كم|حلل|تحليل|زبون|الزبائن|مندوب|المندوبين|لسنه|سنه|2025|2026)$/.test(t));
  let relevant=customers.map((row,index)=>({row,index,score:queryTerms.reduce((n,t)=>n+(gn(getName(row,index)).includes(t)||gn(getCode(row)).includes(t)?1:0),0)}));
  const matched=relevant.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
@@ -1630,8 +1685,8 @@ $("gForm").onsubmit=async e=>{
  const context={
    history:chat.messages.slice(-13,-1).map(m=>({role:m.role,text:m.text})),
    dataset:hasData?{headers:headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:dataRows.length===customers.length,selection:matched.length?"مطابقة كلمات السؤال مع أسماء/أرقام الزبائن":"عينة من البيانات؛ قد لا تشمل كل الصفوف"}:null,
-   localAnalysis:local||"لم ينتج التحليل المحلي نتيجة موثوقة لهذا السؤال",
-   instruction:"أنت BELTAJI GPT مساعد محادثة ذكي لمشرف مبيعات. افهم السؤال باللهجة الفلسطينية وأجب بشكل طبيعي تفاعلي مثل ChatGPT. استخدم بيانات dataset الفعلية للإجابة عن الأسئلة والتحليلات والمقارنات بين أكثر من زبون أو مندوب. طابق الزبائن بالاسم أو رقم الزبون، ولا تحصر الإجابة بنتيجة localAnalysis لأنها مجرد مساعدة اختيارية. إذا طلب المستخدم مقارنة زبونين فاعرض كل زبون منفصلاً ثم الفرق ونسبة التغير للفترات الموجودة فعلاً في الأعمدة. لا تخترع أرقاماً ولا تفترض أن القيم الناقصة صفر. اذكر بوضوح إذا كانت بعض الصفوف غير مرفقة بسبب حد البيانات. احتفظ بسياق المحادثة السابقة وأجب بالعربية." 
+   localAnalysis:salesIntent?(local||"لم ينتج التحليل المحلي نتيجة موثوقة لهذا السؤال"):"سؤال عام لا يحتاج إلى بيانات المبيعات",
+   instruction:"أنت BELTAJI GPT مساعد محادثة ذكي لمشرف مبيعات. إذا كان السؤال عاماً أو عن الوقت أو معلومات الإنترنت فأجب مباشرة ولا تطلب استيراد ملف مبيعات. افهم السؤال باللهجة الفلسطينية وأجب بشكل طبيعي تفاعلي مثل ChatGPT. استخدم بيانات dataset الفعلية للإجابة عن الأسئلة والتحليلات والمقارنات بين أكثر من زبون أو مندوب. طابق الزبائن بالاسم أو رقم الزبون، ولا تحصر الإجابة بنتيجة localAnalysis لأنها مجرد مساعدة اختيارية. إذا طلب المستخدم مقارنة زبونين فاعرض كل زبون منفصلاً ثم الفرق ونسبة التغير للفترات الموجودة فعلاً في الأعمدة. لا تخترع أرقاماً ولا تفترض أن القيم الناقصة صفر. اذكر بوضوح إذا كانت بعض الصفوف غير مرفقة بسبب حد البيانات. احتفظ بسياق المحادثة السابقة وأجب بالعربية." 
  };
  const response=await fetch(gEndpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+gToken},body:JSON.stringify({message:q,context:JSON.stringify(context)}),signal:AbortSignal.timeout(90000)});
  if(response.status===401||response.status===403)gToken="";
@@ -1641,10 +1696,6 @@ $("gForm").onsubmit=async e=>{
  }catch(error){chat.messages.push({role:"bot",text:"تعذر إرسال الرسالة إلى المساعد حالياً\nرمز الخطأ: "+error.message+"\nجرّب مرة ثانية أو أرسل سؤالاً أقصر",chart});}
  finally{gBusy=false;button.disabled=false;button.textContent="إرسال";if(gCurrent===chat)gRender();else gSave();}
 };
-$("gSuggestions").onclick=e=>{if(e.target.tagName==="BUTTON"){$("gQuestion").value=e.target.textContent==="ابحث عن زبون"?"ابحث عن ":e.target.textContent;$("gQuestion").focus();}};
-
-$("gDelete").onclick=()=>{if(gBusy)return;if(!confirm("حذف المحادثة الحالية نهائياً؟"))return;gChats=gChats.filter(c=>c.id!==gCurrent.id);if(gChats.length){gCurrent=gChats[0];gCurrent.context ||= {};gRender();}else gNew();$("gQuestion").value="";};
-$("gDeleteAll").onclick=()=>{if(gBusy)return;if(!confirm("حذف جميع المحادثات نهائياً؟"))return;gChats=[];gNew();$("gQuestion").value="";};
 function openChart(chart,navigate=true){
  $("chartTitle").textContent=chart.title;const box=$("chartBody");box.replaceChildren();
  if(!chart.rows.length){box.textContent="لا توجد بيانات رقمية متاحة للرسم";if(navigate)showScreen("chartPage");return;}
