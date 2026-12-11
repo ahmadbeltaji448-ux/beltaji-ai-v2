@@ -304,7 +304,7 @@ body.gpt-active{overflow:hidden;background:#f4f7fa}body.gpt-active>header{displa
 <body>
   <header><button id="backHome" class="primary hidden" aria-label="رجوع">رجوع ←</button>
     <div class="container">
-      <h1>BELTAJI AI 4.14</h1>
+      <h1>BELTAJI AI 4.15</h1>
       <p>Intelligent Sales Management | إدارة وتحليل المبيعات الذكي</p>
     </div>
   </header>
@@ -324,7 +324,7 @@ body.gpt-active{overflow:hidden;background:#f4f7fa}body.gpt-active>header{displa
       <button data-page="importPage" class="importTile41"><span>⇧</span>استيراد Excel</button>
     </nav>
 
-    <section id="dashboardPage" class="hidden"><div class="card hero3"><div><small>BELTAJI AI 4.14</small><h2>لوحة القيادة</h2><p>نظرة تنفيذية على مبيعات الفريق</p></div><button id="presentMode">وضع العرض</button></div><div id="dashKpis" class="kpiGrid"></div><div class="card"><h2>حصة المندوبين من مبيعات 2026</h2><div id="dashDonut"></div></div><div class="card"><h2>مقارنة مبيعات المندوبين</h2><div id="dashBars"></div></div><div class="card"><h2>أولوية المتابعة</h2><div id="dashPriority"></div></div></section>
+    <section id="dashboardPage" class="hidden"><div class="card hero3"><div><small>BELTAJI AI 4.15</small><h2>لوحة القيادة</h2><p>نظرة تنفيذية على مبيعات الفريق</p></div><button id="presentMode">وضع العرض</button></div><div id="dashKpis" class="kpiGrid"></div><div class="card"><h2>حصة المندوبين من مبيعات 2026</h2><div id="dashDonut"></div></div><div class="card"><h2>مقارنة مبيعات المندوبين</h2><div id="dashBars"></div></div><div class="card"><h2>أولوية المتابعة</h2><div id="dashPriority"></div></div></section>
     <section id="visitsPage" class="hidden">
       <div class="card">
         <h2>قائمة زيارات المندوب</h2>
@@ -1811,8 +1811,10 @@ function resolve44(raw,ctx){const n=gn(raw),state=ctx.dialog44||{},year=(gDigits
  }
  const statedPercent=growthPercent411(raw);
  const clarification=/^(?:بقصد|بقصدي|قصدي|اقصد|يعني)/.test(n)&&/لازم|مطلوب|متبقي|ضايل|شيكل|شيل/.test(n);
- const growthPercent=statedPercent??(clarification?ctx.lastGrowthPercent:null);
- const growthRequest=growthPercent!=null&&!/حصه|مساهمه/.test(n)&&(clarification||(
+ const repeatsGoal=state.topic==='sales'&&ctx.target&&ctx.target.scope===state.scope&&
+  /^(?:(?:طيب|طب|و|كم|قديش|اديش|شو|هلا|كمان|مبيعات|بالشيكل|شيكل)\s*)*(?:ضايل|باقي|متبقي|المتبقي)(?:\s+(?:مبيعات|كمان|بالشيكل|شيكل))?$/.test(spoken);
+ const growthPercent=statedPercent??(repeatsGoal?String(ctx.target.target):clarification?ctx.lastGrowthPercent:null);
+ const growthRequest=growthPercent!=null&&!/حصه|مساهمه|وزع|توزيع/.test(n)&&(clarification||repeatsGoal||(
   (/نمو|هدف|ضايل|متبقي/.test(n)||spoken.split(' ').some(w=>growthActionWord.test(w)))&&/لازم|يلزم|يشتري|يبيع|مطلوب|شيكل|شيل|كم|اديش|قديش|باقي|متبقي|ضايل|هدف|نمو/.test(n)
  ));
  if(growthRequest&&!debt&&!items&&!unsupported){
@@ -1849,6 +1851,18 @@ function oneCustomerNameEdit(a,b){
   a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
 }
 
+const palestinianChatWords = new Map(Object.entries({
+ اددش:'اديش', ادييش:'اديش', اديش:'اديش', قدييش:'قديش', اكم:'كم',
+ مبيعت:'مبيعات', مبعات:'مبيعات', مبيعاات:'مبيعات', مبيعيات:'مبيعات',
+ ضاال:'ضايل', ضابل:'ضايل', ضايلل:'ضايل', ضال:'ضايل', ضايلنا:'ضايل',
+ ليصل:'ليوصل', يوصلل:'يوصل', ليوصلل:'ليوصل', ليوص:'ليوصل',
+ الفرء:'الفرق', الفرف:'الفرق', بنهم:'بينهم', بينههم:'بينهم',
+ بدو:'لازم', بدها:'لازم'
+}));
+function normalizeChatQuestion(raw){
+ return gDigits(raw).replace(/\p{L}+/gu, word=>palestinianChatWords.get(gn(word))||word);
+}
+
 function customerSales48(raw,q,ctx,plan){
  const words=s=>gDigits(s).split(/[^\p{L}\p{N}]+/u).map(gn).filter(Boolean);
  const tokens=words(raw),n=tokens.join(' '), ranking=/زباين|زبائن|عملاء/.test(n)&&/احسن|افضل|اعلى|اعلي|اكثر|اكتر|اقل|ترتيب/.test(n)&&!/تراجع|متراجع|نمو|تابع|متابع/.test(n);
@@ -1882,7 +1896,7 @@ function customerSales48(raw,q,ctx,plan){
  if(!choosing&&!lookup&&!plainSale&&!comparison&&!growth)return null;
  const ignored=new Set(words('طيب طب هلا شو بدي ممكن اعرض احسب اعطيني احكيلي اديش قديش كم مبيعات المبيعات الكليه مبيعاته مبيعاتها رقم كود الزبون زبون العميل عميل المحل محل لحاله لحالها بس في ب لسنة سنة عام 2025 2026 و2025 و2026 الفريق المنطقة المجموع اجمالي الاجمالي الكلي كل كاملة كامل و'));
  const comparisonWords=new Set(words('اعمل قارن مقارنة بين السنتين ونسبة نسبة الارتفاع الزيادة الانخفاض الانحراف الفرق وفرق'));
- const growthWords=new Set(words('بقصد بقصدي قصدي اقصد يعني لازم يلزم مطلوب مبلغ المبلغ يشتري يبيع نبيع نشتري بالشيكل بالشيل بالشيكلل باشيكل بشيكل شيكل شيل حتى عشان ل نمو لنمو النمو هدف لهدف الهدف ضايل ضايلو ضايلله متبقي المتبقي باقي بالمية بالمئة نسبة نسبه بالفترة زيادة ارتفاع المطلوب للزبون للمندوب مندوب المندوب عند عنده عندها علينا عندي فوق عن'));
+ const growthWords=new Set(words('بقصد بقصدي قصدي اقصد يعني لازم يلزم مطلوب مبلغ المبلغ يشتري يبيع نبيع نشتري بالشيكل بالشيل بالشيكلل باشيكل بشيكل شيكل شيل حتى عشان ل نمو لنمو النمو هدف لهدف الهدف ضايل ضايلو ضايلله متبقي المتبقي باقي كمان بعدها صار يصير تصير بنسبة للنسبة بالمية بالمئة نسبة نسبه بالفترة زيادة ارتفاع المطلوب للزبون للمندوب مندوب المندوب عند عنده عندها علينا عندي فوق عن'));
  const nameTokens=growth?words(gDigits(raw).replace(growthPercentPattern,'')):tokens;
  const terms=nameTokens.filter(w=>!ignored.has(w)&&!(comparison&&comparisonWords.has(w))&&!(growth&&(growthWords.has(w)||growthActionWord.test(w))));
  if(!terms.length&&!lookup){
@@ -1982,10 +1996,89 @@ function verifiedFallback412(plan){
  return null;
 }
 function setBusy(v){gBusy=v;$('gSend').disabled=v;$('gStop').classList.toggle('hidden',!v);}
-$('gForm').onsubmit=async e=>{e.preventDefault();if(gBusy||loginResolve)return;const input=$('gQuestion'),raw=input.value.trim();if(!raw)return;const chat=gCurrent,plan=resolve44(raw,chat.context),q=plan.q;chat.context.lastGrowthPercent=plan.growthPercent;let local=null;try{const checked=customerSales48(raw,q,chat.context,plan);if(checked&&plan.topic!=='debt'&&plan.topic!=='items'&&!checked.error){plan.topic='sales';}local=checked||(plan.exportOnly?exportReply44(chat.context.dialog44.lastResult):plan.topic==='debt'?debtAnswer4(q,chat.context):plan.topic==='items'?await itemReply412(q):plan.topic==='sales'?salesReply44(q,chat.context,plan)||(!/شهر|فاتور|يومي/.test(gn(q))||/وزع|توزيع/.test(gn(q))?local3(q,chat.context):null):null)||verifiedFallback412(plan);}catch(e){console.warn(e);local={text:plan.topic==='debt'?'تعذر تحليل الذمم — '+e.message:'تعذر قراءة البيانات المحلية لهالسؤال',error:true};}if(gCurrent!==chat)return;if(local){input.value='';input.style.height='auto';input.blur();chat.messages.push({role:'user',text:raw},{role:'bot',...local});if(!plan.exportOnly)remember44(chat.context,plan,local);gRender();return;}
- if(!await requestLogin())return;if(gCurrent!==chat)return;input.value='';input.style.height='auto';input.blur();chat.messages.push({role:'user',text:raw});setBusy(true);gRender();const controller=new AbortController();gAbort=controller;const timer=setTimeout(()=>controller.abort(),90000);let legacy='',chart=null;try{if(plan.topic==='sales'||plan.topic==='other'){legacy=gAnswer(q,chat.context);chart=chat.context.chart||null;}}catch(e){}
- const pending={role:'bot',text:'',pending:true};try{const n=gn(q),scope=plan.topic?scope3(q,chat.context):null,salesIntent=!!plan.topic;const hasData=customers.length>0&&salesIntent;const terms=gDigits(q).split(/\s+/).map(gn).filter(t=>t.length>=3&&!/^(مبيعات|قارن|مقارنه|بين|اعطيني|بدي|شو|كم|حلل|تحليل|زبون|الزبائن|مندوب|المندوبين|لسنه|سنه|2025|2026)$/.test(t));const relevant=customers.map((row,index)=>({row,index,score:terms.reduce((a,t)=>a+(gn(getName(row,index)).includes(t)||gn(getCode(row)).includes(t)?1:0),0)}));const matched=relevant.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);const chosen=scope&&scope.kind!=='team'?scope.rows:matched.length?matched.slice(0,350).map(x=>x.row):customers.slice(0,350);const dataRows=hasData?chosen.slice(0,350).map(r=>r.map(v=>String(v??''))):[];const context={assistantInstructions:contextGuide44,originalQuestion:raw,resolvedQuestion:q,conversationState:{topic:plan.topic||chat.context.dialog44?.topic||null,year:plan.year||chat.context.dialog44?.year||null,scope:scope?.name||null,target:chat.context.target||null},history:chat.messages.slice(0,-1).filter(m=>!m.error&&!m.pending).slice(-30).map(m=>({role:m.role,text:m.text})),dataset:hasData?{headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:dataRows.length===customers.length,selection:scope?.name||'عينة من البيانات'}:null,localAnalysis:salesIntent?legacy:'سؤال عام',scope:salesIntent?scope?.name:null,aggregates:salesIntent&&scope?{...totals3(scope.rows),source:yearSource41(),instruction:'استخدم a و b كمجموعي المبيعات من كامل النطاق وليس عينة الصفوف ولا pairedA أو pairedB'}:null,requestType:salesIntent?'sales':'general'};const response=await fetch(gEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+gToken,'Accept':'application/x-ndjson, application/json'},body:JSON.stringify({message:plan.follow&&q===raw&&plan.topic?`${raw}\nسياق السؤال السابق: ${chat.context.dialog44?.topic==='sales'?'مبيعات':chat.context.dialog44?.topic==='debt'?'ذمم':'بيانات العمل'} — ${scope?.name||chat.context.dialog44?.scope||''}${chat.context.dialog44?.year?' — '+chat.context.dialog44.year:''}\nأجب عن السؤال الحالي اعتماداً على السياق والبيانات المرفقة`:q,context:JSON.stringify(context)}),signal:controller.signal});if(response.status===401||response.status===403){forgetToken();input.value=raw;throw Error('رمز الوصول غير صحيح');}if(!response.ok)throw Error('HTTP '+response.status);let reply='',remoteSuggestions=[];if(response.headers.get('content-type')?.includes('application/x-ndjson')&&response.body){chat.messages.push(pending);const reader=response.body.getReader(),decoder=new TextDecoder();let buf='',lastPaint=0;function handle(line){if(!line.trim())return;const event=JSON.parse(line);if(event.error)throw Error(event.error);if(event.delta){reply+=event.delta;pending.text=reply;if(gCurrent===chat&&Date.now()-lastPaint>90){gRender();lastPaint=Date.now();}}if(event.suggestions)remoteSuggestions=event.suggestions;}while(true){const {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){handle(buf.slice(0,i));buf=buf.slice(i+1);}}buf+=decoder.decode();if(buf.trim())handle(buf);}else{const data=await response.json();reply=data.reply||'';remoteSuggestions=data.suggestions||[];}if(!reply.trim())throw Error('رد فارغ');const msg={role:'bot',text:reply.replace(/\*\*/g,''),chart,suggestions:salesIntent?suggestions3(scope):remoteSuggestions.slice(0,4)};const pos=chat.messages.indexOf(pending);if(pos>=0)chat.messages[pos]=msg;else chat.messages.push(msg);remember44(chat.context,plan,msg);
- }catch(error){const pos=chat.messages.indexOf(pending);const msg={role:'bot',error:true,text:controller.signal.aborted?(pending.text?pending.text+'\nتم إيقاف الإجابة':'تم إيقاف الطلب'):'تعذر الاتصال بالمساعد حالياً\n'+error.message+'\nيمكنك تجربة السؤال مرة ثانية'};if(pos>=0)chat.messages[pos]=msg;else chat.messages.push(msg);}finally{clearTimeout(timer);gAbort=null;setBusy(false);if(gCurrent===chat)gRender();}};
+function rewriteChatPayload(question,chat){
+ const state=chat.context.dialog44||{};
+ return {
+  message:'أعد صياغة السؤال الحالي كسؤال واضح عن البيانات. صحح الإملاء واللهجة واربط الضمائر بالسياق إن كان واضحاً. حافظ على اسم الزبون أو المندوب المذكور صراحة وعلى أي سنة أو نسبة ذكرها المستخدم. لا تخترع اسماً أو سنة أو نسبة. لا تحسب ولا تجب. أرجع JSON فقط بالشكل {"question":"السؤال الواضح"} أو {"question":null} عند الالتباس.\n'+question,
+  context:JSON.stringify({
+   topic:state.topic||null,year:state.year||null,scope:state.scope||null,
+   history:chat.messages.slice(0,-1).filter(m=>m.role==='user').slice(-8).map(m=>m.text)
+  })
+ };
+}
+function parseChatRewrite(reply){
+ try{
+  const {question}=JSON.parse(reply.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
+  return typeof question==='string'&&question.trim().length<=350?question.trim():null;
+ }catch{
+  return null;
+ }
+}
+
+async function resolveLocalChat(question,context){
+ const draft={...context};
+ const plan=resolve44(question,draft),q=plan.q;
+ if(plan.growthPercent!=null)draft.lastGrowthPercent=plan.growthPercent;
+ const checked=customerSales48(question,q,draft,plan);
+ if(checked&&!checked.error)plan.topic='sales';
+ const result=checked||(plan.exportOnly?exportReply44(draft.dialog44.lastResult):
+  plan.topic==='debt'?debtAnswer4(q,draft):
+  plan.topic==='items'?await itemReply412(q):
+  plan.topic==='sales'?salesReply44(q,draft,plan)||
+   (!/شهر|فاتور|يومي/.test(gn(q))||/وزع|توزيع/.test(gn(q))?local3(q,draft):null):null)
+  ||verifiedFallback412(plan);
+ return {plan,result,draft};
+}
+
+$('gForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(gBusy||loginResolve)return;
+ const input=$('gQuestion'),raw=input.value.trim(),chat=gCurrent;
+ if(!raw)return;
+ let resolved;
+ try{
+  resolved=await resolveLocalChat(normalizeChatQuestion(raw),chat.context);
+ }catch(error){
+  resolved={plan:{q:raw},result:{text:'تعذر قراءة البيانات المحلية لهالسؤال',error:true},draft:chat.context};
+ }
+ if(gCurrent!==chat)return;
+ let {plan,result:local,draft}=resolved;
+ const q=plan.q;
+ const needsRewrite=local?.error&&!draft.customerSelection48&&
+  (/^ما لقيت زبون مطابق|^بحتاج تحديد المطلوب بالحساب/.test(local.text));
+ const canRewrite=needsRewrite&&await requestLogin();
+ if(gCurrent!==chat)return;
+ if(local&&!canRewrite){
+  input.value='';
+  input.style.height='auto';
+  input.blur();
+  chat.messages.push({role:'user',text:raw},{role:'bot',...local});
+  if(!local.error){
+   chat.context=draft;
+   if(!plan.exportOnly)remember44(chat.context,plan,local);
+  }else if(draft.customerSelection48){
+   chat.context.customerSelection48=draft.customerSelection48;
+  }
+  gRender();
+  return;
+ }
+ if(!canRewrite&&!await requestLogin())return;if(gCurrent!==chat)return;input.value='';input.style.height='auto';input.blur();chat.messages.push({role:'user',text:raw});setBusy(true);gRender();const controller=new AbortController();gAbort=controller;const timer=setTimeout(()=>controller.abort(),90000);let legacy='',chart=null;try{if(!needsRewrite&&(plan.topic==='sales'||plan.topic==='other')){legacy=gAnswer(q,chat.context);chart=chat.context.chart||null;}}catch(e){}
+ const pending={role:'bot',text:'',pending:true};try{const n=gn(q),scope=!needsRewrite&&plan.topic?scope3(q,{...chat.context}):null,salesIntent=!!plan.topic;const hasData=!needsRewrite&&customers.length>0&&salesIntent;const terms=gDigits(q).split(/\s+/).map(gn).filter(t=>t.length>=3&&!/^(مبيعات|قارن|مقارنه|بين|اعطيني|بدي|شو|كم|حلل|تحليل|زبون|الزبائن|مندوب|المندوبين|لسنه|سنه|2025|2026)$/.test(t));const relevant=customers.map((row,index)=>({row,index,score:terms.reduce((a,t)=>a+(gn(getName(row,index)).includes(t)||gn(getCode(row)).includes(t)?1:0),0)}));const matched=relevant.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);const chosen=scope&&scope.kind!=='team'?scope.rows:matched.length?matched.slice(0,350).map(x=>x.row):customers.slice(0,350);const dataRows=hasData?chosen.slice(0,350).map(r=>r.map(v=>String(v??''))):[];const context={assistantInstructions:contextGuide44,originalQuestion:raw,resolvedQuestion:q,conversationState:{topic:plan.topic||chat.context.dialog44?.topic||null,year:plan.year||chat.context.dialog44?.year||null,scope:scope?.name||null,target:chat.context.target||null},history:chat.messages.slice(0,-1).filter(m=>!m.error&&!m.pending).slice(-30).map(m=>({role:m.role,text:m.text})),dataset:hasData?{headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:dataRows.length===customers.length,selection:scope?.name||'عينة من البيانات'}:null,localAnalysis:salesIntent?legacy:'سؤال عام',scope:salesIntent?scope?.name:null,aggregates:salesIntent&&scope?{...totals3(scope.rows),source:yearSource41(),instruction:'استخدم a و b كمجموعي المبيعات من كامل النطاق وليس عينة الصفوف ولا pairedA أو pairedB'}:null,requestType:salesIntent?'sales':'general'};const response=await fetch(gEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+gToken,'Accept':needsRewrite?'application/json':'application/x-ndjson, application/json'},body:JSON.stringify(needsRewrite?rewriteChatPayload(raw,chat):{message:plan.follow&&q===raw&&plan.topic?`${raw}\nسياق السؤال السابق: ${chat.context.dialog44?.topic==='sales'?'مبيعات':chat.context.dialog44?.topic==='debt'?'ذمم':'بيانات العمل'} — ${scope?.name||chat.context.dialog44?.scope||''}${chat.context.dialog44?.year?' — '+chat.context.dialog44.year:''}\nأجب عن السؤال الحالي اعتماداً على السياق والبيانات المرفقة`:q,context:JSON.stringify(context)}),signal:controller.signal});if(response.status===401||response.status===403){forgetToken();input.value=raw;throw Error('رمز الوصول غير صحيح');}if(!response.ok)throw Error('HTTP '+response.status);let reply='',remoteSuggestions=[];if(response.headers.get('content-type')?.includes('application/x-ndjson')&&response.body){if(!needsRewrite)chat.messages.push(pending);const reader=response.body.getReader(),decoder=new TextDecoder();let buf='',lastPaint=0;function handle(line){if(!line.trim())return;const event=JSON.parse(line);if(event.error)throw Error(event.error);if(event.delta){reply+=event.delta;pending.text=reply;if(!needsRewrite&&gCurrent===chat&&Date.now()-lastPaint>90){gRender();lastPaint=Date.now();}}if(event.suggestions)remoteSuggestions=event.suggestions;}while(true){const {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){handle(buf.slice(0,i));buf=buf.slice(i+1);}}buf+=decoder.decode();if(buf.trim())handle(buf);}else{const data=await response.json();reply=data.reply||'';remoteSuggestions=data.suggestions||[];}if(!reply.trim())throw Error('رد فارغ');if(needsRewrite){
+ const rewritten=parseChatRewrite(reply);
+ const numericTokens=text=>gDigits(text).match(/\d+(?:[.,٫]\d+)?/g)||[];
+ const allowedNumbers=new Set(numericTokens(q+' '+(chat.context.dialog44?.year||'')+' '+(chat.context.code||'')+' '+(chat.context.target?.target??'')));
+ const retry=rewritten&&numericTokens(rewritten).every(value=>allowedNumbers.has(value))?await resolveLocalChat(normalizeChatQuestion(rewritten),chat.context):null;
+ if(retry?.result&&!retry.result.error){
+  chat.context=retry.draft;
+  remember44(chat.context,retry.plan,retry.result);
+  chat.messages.push({role:'bot',...retry.result});
+ }else{
+  if(retry?.draft.customerSelection48)chat.context.customerSelection48=retry.draft.customerSelection48;
+  chat.messages.push({role:'bot',...(retry?.draft.customerSelection48?retry.result:local)});
+ }
+ return;
+}const msg={role:'bot',text:reply.replace(/\*\*/g,''),chart,suggestions:salesIntent?suggestions3(scope):remoteSuggestions.slice(0,4)};const pos=chat.messages.indexOf(pending);if(pos>=0)chat.messages[pos]=msg;else chat.messages.push(msg);remember44(chat.context,plan,msg);
+ }catch(error){const pos=chat.messages.indexOf(pending);const msg=needsRewrite&&!controller.signal.aborted?{role:'bot',...local}:{role:'bot',error:true,text:controller.signal.aborted?(pending.text?pending.text+'\nتم إيقاف الإجابة':'تم إيقاف الطلب'):'تعذر الاتصال بالمساعد حالياً\n'+error.message+'\nيمكنك تجربة السؤال مرة ثانية'};if(pos>=0)chat.messages[pos]=msg;else chat.messages.push(msg);}finally{clearTimeout(timer);gAbort=null;setBusy(false);if(gCurrent===chat)gRender();}};
 
 
 // BELTAJI AI 4.7 — local, independently stored receivables.
@@ -2053,7 +2146,7 @@ function downloadExcel4(report){if(!window.XLSX)throw Error('مكتبة Excel غ
 // Direct PDF download. Canvas renders Arabic shaping locally; no remote PDF service.
 function blobDownload4(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function wrapCanvas4(c,s,w){const lines=[];let line='';for(const word of gDigits(s).split(/\s+/)){if(line&&c.measureText(line+' '+word).width>w){lines.push(line);line=word;}else line+=(line?' ':'')+word;while(c.measureText(line).width>w&&line.length>1){let cut=line.length-1;while(c.measureText(line.slice(0,cut)).width>w&&cut>1)cut--;lines.push(line.slice(0,cut));line=line.slice(cut);}}if(line||!lines.length)lines.push(line);return lines;}
-async function downloadPDF4(report){const W=1584,H=1120,M=48,bodyW=W-2*M;const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');if(!c)throw Error('المتصفح لا يدعم إنشاء PDF');const images=[];const widths=(report.widths||report.cols.map(()=>1)).map(v=>v/ (report.widths||report.cols.map(()=>1)).reduce((a,b)=>a+b,0)*bodyW);let y=0,page=0;function font(size,bold=false){c.font=`${bold?'bold ':''}${size}px Arial, Tahoma, sans-serif`;c.textBaseline='top';c.textAlign='right';c.direction='rtl';}function start(){page++;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#123c5a';c.fillRect(M,M,bodyW,77);font(30,true);c.fillStyle='#fff';c.fillText('BELTAJI AI 4.14',W-M-18,M+12);font(25,true);c.fillText(gDigits(report.title),W-M-18,M+44,bodyW-36);font(18);c.fillStyle='#123c5a';c.fillText(new Date().toLocaleDateString('ar-PS-u-nu-latn'),W-M,M+90);y=M+119;}function row(values,header=false,alt=false,total=false){font(header?19:20,header||total);const ls=values.map((v,i)=>wrapCanvas4(c,v===null||v===undefined?'—':typeof v==='number'?(report.trendCols?.includes(i)?signed46(v,rounded):report.decimals?fmt4(v):rounded(v)):v,widths[i]-14));const height=Math.max(32,...ls.map(x=>x.length*24+12));if(y+height>H-M-34)return false;let x=W-M;for(let i=0;i<values.length;i++){const w=widths[i];c.fillStyle=total?'#cde5eb':header?'#dfeef3':alt?'#f5f8fa':'#fff';c.fillRect(x-w,y,w,height);c.strokeStyle='#b9cbd2';c.lineWidth=1;c.strokeRect(x-w,y,w,height);c.fillStyle=!header&&report.trendCols?.includes(i)?trendColor46(trendValue46(values[i])):'#172b3a';ls[i].forEach((l,j)=>c.fillText(l,x-7,y+6+j*24));x-=w;}y+=height;return true;}async function finish(){font(17);c.fillStyle='#456477';c.fillText('BELTAJI AI   |   صفحة '+page,W-M,H-M-5);const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('تعذر تجهيز صفحة PDF')),'image/jpeg',0.88));images.push(new Uint8Array(await blob.arrayBuffer()));}start();font(21);for(const line of report.summary.split('\n')){for(const l of wrapCanvas4(c,line,bodyW)){if(y+28>H-M-50){await finish();start();font(21);}c.fillStyle='#172b3a';c.fillText(l,W-M,y);y+=28;}}y+=12;if(!row(report.cols,true)){await finish();start();row(report.cols,true);}for(let i=0;i<report.rows.length;i++){if(!row(report.rows[i],false,i%2,report.totalFrom!==undefined&&i>=report.totalFrom)){await finish();start();row(report.cols,true);if(!row(report.rows[i],false,i%2,report.totalFrom!==undefined&&i>=report.totalFrom))throw Error('يوجد صف طويل جداً للتصدير');}}await finish();
+async function downloadPDF4(report){const W=1584,H=1120,M=48,bodyW=W-2*M;const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');if(!c)throw Error('المتصفح لا يدعم إنشاء PDF');const images=[];const widths=(report.widths||report.cols.map(()=>1)).map(v=>v/ (report.widths||report.cols.map(()=>1)).reduce((a,b)=>a+b,0)*bodyW);let y=0,page=0;function font(size,bold=false){c.font=`${bold?'bold ':''}${size}px Arial, Tahoma, sans-serif`;c.textBaseline='top';c.textAlign='right';c.direction='rtl';}function start(){page++;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#123c5a';c.fillRect(M,M,bodyW,77);font(30,true);c.fillStyle='#fff';c.fillText('BELTAJI AI 4.15',W-M-18,M+12);font(25,true);c.fillText(gDigits(report.title),W-M-18,M+44,bodyW-36);font(18);c.fillStyle='#123c5a';c.fillText(new Date().toLocaleDateString('ar-PS-u-nu-latn'),W-M,M+90);y=M+119;}function row(values,header=false,alt=false,total=false){font(header?19:20,header||total);const ls=values.map((v,i)=>wrapCanvas4(c,v===null||v===undefined?'—':typeof v==='number'?(report.trendCols?.includes(i)?signed46(v,rounded):report.decimals?fmt4(v):rounded(v)):v,widths[i]-14));const height=Math.max(32,...ls.map(x=>x.length*24+12));if(y+height>H-M-34)return false;let x=W-M;for(let i=0;i<values.length;i++){const w=widths[i];c.fillStyle=total?'#cde5eb':header?'#dfeef3':alt?'#f5f8fa':'#fff';c.fillRect(x-w,y,w,height);c.strokeStyle='#b9cbd2';c.lineWidth=1;c.strokeRect(x-w,y,w,height);c.fillStyle=!header&&report.trendCols?.includes(i)?trendColor46(trendValue46(values[i])):'#172b3a';ls[i].forEach((l,j)=>c.fillText(l,x-7,y+6+j*24));x-=w;}y+=height;return true;}async function finish(){font(17);c.fillStyle='#456477';c.fillText('BELTAJI AI   |   صفحة '+page,W-M,H-M-5);const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('تعذر تجهيز صفحة PDF')),'image/jpeg',0.88));images.push(new Uint8Array(await blob.arrayBuffer()));}start();font(21);for(const line of report.summary.split('\n')){for(const l of wrapCanvas4(c,line,bodyW)){if(y+28>H-M-50){await finish();start();font(21);}c.fillStyle='#172b3a';c.fillText(l,W-M,y);y+=28;}}y+=12;if(!row(report.cols,true)){await finish();start();row(report.cols,true);}for(let i=0;i<report.rows.length;i++){if(!row(report.rows[i],false,i%2,report.totalFrom!==undefined&&i>=report.totalFrom)){await finish();start();row(report.cols,true);if(!row(report.rows[i],false,i%2,report.totalFrom!==undefined&&i>=report.totalFrom))throw Error('يوجد صف طويل جداً للتصدير');}}await finish();
  const enc=new TextEncoder(),parts=[],offset=[0],n=2+images.length*3;let pos=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);pos+=b.length;};function obj(id,body){offset[id]=pos;put(id+' 0 obj\n');for(const p of body)put(p);put('\nendobj\n');}put('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,[`<< /Type /Pages /Count ${images.length} /Kids [${images.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`]);images.forEach((img,i)=>{const p=3+i*3,x=p+1,s=p+2;obj(p,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 ${x} 0 R >> >> /Contents ${s} 0 R >>`]);obj(x,[`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`,img,'\nendstream']);const command='q\n842 0 0 595 0 0 cm\n/Im0 Do\nQ\n';obj(s,[`<< /Length ${enc.encode(command).length} >>\nstream\n`,command,'endstream']);});const startxref=pos;put(`xref\n0 ${n+1}\n0000000000 65535 f \n`);for(let i=1;i<=n;i++)put(String(offset[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<< /Size ${n+1} /Root 1 0 R >>\nstartxref\n${startxref}\n%%EOF\n`);blobDownload4(new Blob(parts,{type:'application/pdf'}),report.title+'.pdf');}
 function customerDebt4(row){const box=$('customerDebtPanel4');if(!box||!debt4)return;if(!debtReady47()){box.textContent=debtReimport47;return;}const matches=debtResolved4().filter(r=>r.code===code4(getCode(row)));box.innerHTML='<div class="card"><h2>الذمم</h2>'+(matches.length?matches.map(r=>{const oldest=oldestDebt46(r);return `<div class="debtCustomer46"><div><strong>رصيد الزبون ${esc(fmt4(r.total))} ${esc(r.currency)}</strong>${oldest?` <strong class="bad"> | ${esc(oldest[1])} ${esc(fmt4(oldest[2]))}</strong>`:''}</div>${r.last?`<div class="muted">تاريخ آخر حركة ${esc(debtDate46(r.last))}</div>`:''}${['d0','d31','d61','d90'].some(k=>r[k]==null)?'<div class="muted">بعض الفترات غير متوفرة — راجع استيراد الذمم</div>':''}</div>`;}).join(''):'<p class="muted">لا يوجد سجل مطابق في ملف الذمم — لا يعني أن الرصيد صفر</p>')+'</div>';}
 
