@@ -304,7 +304,7 @@ body.gpt-active{overflow:hidden;background:#f4f7fa}body.gpt-active>header{displa
 <body>
   <header><button id="backHome" class="primary hidden" aria-label="رجوع">رجوع ←</button>
     <div class="container">
-      <h1>BELTAJI AI 4.7</h1>
+      <h1>BELTAJI AI 4.8</h1>
       <p>Intelligent Sales Management | إدارة وتحليل المبيعات الذكي</p>
     </div>
   </header>
@@ -324,7 +324,7 @@ body.gpt-active{overflow:hidden;background:#f4f7fa}body.gpt-active>header{displa
       <button data-page="importPage" class="importTile41"><span>⇧</span>استيراد Excel</button>
     </nav>
 
-    <section id="dashboardPage" class="hidden"><div class="card hero3"><div><small>BELTAJI AI 4.7</small><h2>لوحة القيادة</h2><p>نظرة تنفيذية على مبيعات الفريق</p></div><button id="presentMode">وضع العرض</button></div><div id="dashKpis" class="kpiGrid"></div><div class="card"><h2>حصة المندوبين من مبيعات 2026</h2><div id="dashDonut"></div></div><div class="card"><h2>مقارنة مبيعات المندوبين</h2><div id="dashBars"></div></div><div class="card"><h2>أولوية المتابعة</h2><div id="dashPriority"></div></div></section>
+    <section id="dashboardPage" class="hidden"><div class="card hero3"><div><small>BELTAJI AI 4.8</small><h2>لوحة القيادة</h2><p>نظرة تنفيذية على مبيعات الفريق</p></div><button id="presentMode">وضع العرض</button></div><div id="dashKpis" class="kpiGrid"></div><div class="card"><h2>حصة المندوبين من مبيعات 2026</h2><div id="dashDonut"></div></div><div class="card"><h2>مقارنة مبيعات المندوبين</h2><div id="dashBars"></div></div><div class="card"><h2>أولوية المتابعة</h2><div id="dashPriority"></div></div></section>
     <section id="visitsPage" class="hidden">
       <div class="card">
         <h2>قائمة زيارات المندوب</h2>
@@ -1819,8 +1819,55 @@ function salesReply44(q,ctx,plan){if(plan.unsupportedYear)return {text:'مبيع
 function remember44(ctx,plan,result){if(!result||result.error||plan.unsupportedYear)return;const old=ctx.dialog44||{},s={...old,topic:plan.topic||null};if(plan.topic==='sales'){if(plan.year)s.year=plan.year;if(/فرق|قارن|مقارن|انحراف/.test(gn(plan.q)))s.year=null;s.scope=ctx.name||ctx.rep||'الفريق';}if(plan.topic==='debt'&&result.report){s.debtBase=plan.q;s.debtEntity=groups3().find(g=>gn(plan.q).includes(gn(g.name)))?.name||'';}if(plan.topic==='items')s.itemBase=plan.q;s.lastResult=result;ctx.dialog44=s;}
 function exportReply44(result){if(result.report)return {text:'تفضل يا أبو هشام التقرير السابق جاهز للتنزيل',report:result.report};if(result.chart?.rows?.length){const ch=result.chart;return {text:'تفضل التقرير السابق جاهز للتنزيل',report:{title:ch.title,summary:'',cols:['البيان',...(ch.labels||['المبيعات'])],rows:ch.rows.map(r=>[r.name,...r.values])}};}return {text:'تفضل الإجابة السابقة جاهزة للتنزيل',report:{title:'تقرير BELTAJI GPT',summary:'',cols:['البيان'],rows:String(result.text||'').split('\n').filter(Boolean).map(t=>[t])}};}
 
+function customerSales48(raw,q,ctx,plan){
+ const words=s=>gDigits(s).split(/[^\p{L}\p{N}]+/u).map(gn).filter(Boolean);
+ const tokens=words(raw),n=tokens.join(' '), ranking=/زباين|زبائن|عملاء/.test(n)&&/احسن|افضل|اعلى|اعلي|اكثر|اكتر|اقل|ترتيب/.test(n)&&!/تراجع|متراجع|نمو|تابع|متابع/.test(n);
+ const selection=ctx.customerSelection48;
+ const choosing=selection&&tokens.length===1&&selection.codes.includes(tokens[0]);
+ const lookup=choosing?selection.lookup:/رقم|كود/.test(n)&&/زبون|عميل|محل/.test(n)&&!/ثلاج|فاتور/.test(n);
+ if(plan.exportOnly||plan.unsupportedYear||plan.topic==='debt'||plan.topic==='items')return null;
+ const years=gDigits(q).match(/\b(?:2025|2026)\b/g)||[];
+ const year=choosing?selection.year:years.length===1?Number(years[0]):ctx.dialog44?.year||2026;
+ delete ctx.customerSelection48;
+ const column=getYearColumn(year);
+ const groups=groups3();
+ const rep=groups.find(g=>n.includes(gn(g.name))||tokens.some(w=>[w,w.replace(/^ل/,'')].includes(gn(g.name.split(/\s+/)[0]))));
+ if(ranking){
+  const activeRep=rep||(!/عندي|الفريق|المنطقه|الجميع|كل ال/.test(n)&&/^(طيب|طب)/.test(n)?groups.find(g=>g.name===ctx.rep):null);
+  const scope=activeRep?.name||'الفريق';
+  const limit=Math.min(500,Math.max(1,Number(gDigits(raw).match(/\b(\d{1,3})\b/)?.[1]||10)));
+  const source=activeRep?.rows||regionRows41();
+  const rows=source.filter(r=>gValid(r[column])).sort((a,b)=>(gNum(b[column])-gNum(a[column]))*(/اقل/.test(n)?-1:1)).slice(0,limit)
+   .map(r=>[getName(r,customers.indexOf(r)),getCode(r),getRep(r),gNum(r[column])]);
+  if(!rows.length)return {text:'مبيعات '+year+' غير متوفرة ضمن نطاق '+scope,error:true};
+  ctx.name='';ctx.code='';ctx.rep=activeRep?.name||'';
+  return {text:(/اقل/.test(n)?'أقل':'أعلى')+' '+rows.length+' زباين حسب مبيعات '+year+' — '+scope,
+   report:{title:'ترتيب الزباين — '+scope,summary:yearSource41()+' | الزباين بقيمة مسجلة: '+source.filter(r=>gValid(r[column])).length+' من '+source.length,cols:['الزبون','رقم الزبون','المندوب','مبيعات '+year],rows}};
+ }
+ const plainSale=/مبيع|اديش|قديش|كم/.test(n)&&!/كيف|ليش|لماذا|مقارن|قارن|الفرق|الانحراف|هدف|نمو|حصه|تراجع|شهري|زيار|تحصيل|ثلاج|فاتور|صنف/.test(n);
+ if(!choosing&&!lookup&&(!plainSale||rep))return null;
+ const ignored=new Set(words('طيب طب هلا شو بدي ممكن اعرض احسب اعطيني احكيلي اديش قديش كم مبيعات المبيعات الكليه مبيعاته مبيعاتها رقم كود الزبون زبون العميل عميل المحل محل لحاله لحالها بس في ب لسنة سنة عام 2025 2026 الفريق المنطقة المجموع اجمالي الاجمالي الكلي كل كاملة كامل و'));
+ const terms=tokens.filter(w=>!ignored.has(w));
+ if(!terms.length&&!lookup)return null;
+ const matches=customers.map((r,i)=>({r,name:getName(r,i),code:code4(getCode(r))})).filter(x=>!warehouse41(x.r))
+  .filter(x=>terms.length?terms.every(t=>t===x.code||words(x.name).some(w=>w===t||w==='ال'+t||t==='ال'+w)):ctx.code&&x.code===code4(ctx.code));
+ const exact=matches.filter(x=>gn(x.name)===terms.join('')||x.code===terms.join(''));
+ const hits=exact.length?exact:matches;
+ if(!hits.length)return {text:'ما لقيت زبون مطابق'+(terms.length?' لـ '+terms.join(' '):'')+' بالبيانات المستوردة\nجرّب الاسم بالملف أو رقم الزبون',error:true};
+ if(hits.length>1){
+  ctx.customerSelection48={codes:hits.map(x=>x.code).filter(Boolean),year,lookup};
+  return {text:'لقيت أكثر من سجل مطابق\nأي زبون قصدك؟ ابعث رقم الزبون أو اسأل عن اسمه الكامل\n'+hits.slice(0,10).map(x=>x.name+(x.code?' — '+x.code:'')).join('\n'),error:true};
+ }
+ const hit=hits[0];
+ ctx.name=hit.name;ctx.code=getCode(hit.r);ctx.rep='';
+ if(lookup)return {text:hit.code?'رقم زبون '+hit.name+' هو '+hit.code:'رقم زبون '+hit.name+' غير موجود بالملف'};
+ const value=gValid(hit.r[column])?gNum(hit.r[column]):null;
+ return {text:'مبيعات '+hit.name+' في '+year+' — '+(value===null?'غير متوفرة في الملف':money3(value)),
+  report:{title:'مبيعات '+year+' — '+hit.name,summary:yearSource41(),cols:['الزبون','رقم الزبون','المبيعات'],rows:[[hit.name,hit.code,value]]}};
+}
+
 function setBusy(v){gBusy=v;$('gSend').disabled=v;$('gStop').classList.toggle('hidden',!v);}
-$('gForm').onsubmit=async e=>{e.preventDefault();if(gBusy||loginResolve)return;const input=$('gQuestion'),raw=input.value.trim();if(!raw)return;const chat=gCurrent,plan=resolve44(raw,chat.context),q=plan.q;let local=null;try{local=plan.exportOnly?exportReply44(chat.context.dialog44.lastResult):plan.topic==='debt'?debtAnswer4(q,chat.context):plan.topic==='sales'?salesReply44(q,chat.context,plan)||local3(q,chat.context):null;}catch(e){console.warn(e);if(/ذمم|ديون|رصيد|ارصده/.test(gn(q)))local={text:"تعذر تحليل الذمم — "+e.message};}if(local){input.value='';input.style.height='auto';input.blur();chat.messages.push({role:'user',text:raw},{role:'bot',...local});if(!plan.exportOnly)remember44(chat.context,plan,local);gRender();return;}
+$('gForm').onsubmit=async e=>{e.preventDefault();if(gBusy||loginResolve)return;const input=$('gQuestion'),raw=input.value.trim();if(!raw)return;const chat=gCurrent,plan=resolve44(raw,chat.context),q=plan.q;let local=null;try{const checked=customerSales48(raw,q,chat.context,plan);if(checked&&plan.topic!=='debt'&&plan.topic!=='items'&&!checked.error){plan.topic='sales';}local=checked||(plan.exportOnly?exportReply44(chat.context.dialog44.lastResult):plan.topic==='debt'?debtAnswer4(q,chat.context):plan.topic==='sales'?salesReply44(q,chat.context,plan)||local3(q,chat.context):null);}catch(e){console.warn(e);if(/ذمم|ديون|رصيد|ارصده/.test(gn(q)))local={text:"تعذر تحليل الذمم — "+e.message};}if(local){input.value='';input.style.height='auto';input.blur();chat.messages.push({role:'user',text:raw},{role:'bot',...local});if(!plan.exportOnly)remember44(chat.context,plan,local);gRender();return;}
  if(!await requestLogin())return;if(gCurrent!==chat)return;input.value='';input.style.height='auto';input.blur();chat.messages.push({role:'user',text:raw});setBusy(true);gRender();const controller=new AbortController();gAbort=controller;const timer=setTimeout(()=>controller.abort(),90000);let legacy='',chart=null;try{if(plan.topic==='sales'||plan.topic==='other'){legacy=gAnswer(q,chat.context);chart=chat.context.chart||null;}}catch(e){}
  const pending={role:'bot',text:'',pending:true};try{const n=gn(q),scope=plan.topic?scope3(q,chat.context):null,salesIntent=!!plan.topic;const hasData=customers.length>0&&salesIntent;const terms=gDigits(q).split(/\s+/).map(gn).filter(t=>t.length>=3&&!/^(مبيعات|قارن|مقارنه|بين|اعطيني|بدي|شو|كم|حلل|تحليل|زبون|الزبائن|مندوب|المندوبين|لسنه|سنه|2025|2026)$/.test(t));const relevant=customers.map((row,index)=>({row,index,score:terms.reduce((a,t)=>a+(gn(getName(row,index)).includes(t)||gn(getCode(row)).includes(t)?1:0),0)}));const matched=relevant.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);const chosen=scope&&scope.kind!=='team'?scope.rows:matched.length?matched.slice(0,350).map(x=>x.row):customers.slice(0,350);const dataRows=hasData?chosen.slice(0,350).map(r=>r.map(v=>String(v??''))):[];const context={assistantInstructions:contextGuide44,originalQuestion:raw,resolvedQuestion:q,conversationState:{topic:plan.topic||chat.context.dialog44?.topic||null,year:plan.year||chat.context.dialog44?.year||null,scope:scope?.name||null,target:chat.context.target||null},history:chat.messages.slice(0,-1).filter(m=>!m.error&&!m.pending).slice(-30).map(m=>({role:m.role,text:m.text})),dataset:hasData?{headers,rows:dataRows,totalRows:customers.length,rowsIncluded:dataRows.length,complete:dataRows.length===customers.length,selection:scope?.name||'عينة من البيانات'}:null,localAnalysis:salesIntent?legacy:'سؤال عام',scope:salesIntent?scope?.name:null,aggregates:salesIntent&&scope?{...totals3(scope.rows),source:yearSource41(),instruction:'استخدم a و b كمجموعي المبيعات من كامل النطاق وليس عينة الصفوف ولا pairedA أو pairedB'}:null,requestType:salesIntent?'sales':'general'};const response=await fetch(gEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+gToken,'Accept':'application/x-ndjson, application/json'},body:JSON.stringify({message:plan.follow&&q===raw&&plan.topic?`${raw}\nسياق السؤال السابق: ${chat.context.dialog44?.topic==='sales'?'مبيعات':chat.context.dialog44?.topic==='debt'?'ذمم':'بيانات العمل'} — ${scope?.name||chat.context.dialog44?.scope||''}${chat.context.dialog44?.year?' — '+chat.context.dialog44.year:''}\nأجب عن السؤال الحالي اعتماداً على السياق والبيانات المرفقة`:q,context:JSON.stringify(context)}),signal:controller.signal});if(response.status===401||response.status===403){forgetToken();input.value=raw;throw Error('رمز الوصول غير صحيح');}if(!response.ok)throw Error('HTTP '+response.status);let reply='',remoteSuggestions=[];if(response.headers.get('content-type')?.includes('application/x-ndjson')&&response.body){chat.messages.push(pending);const reader=response.body.getReader(),decoder=new TextDecoder();let buf='',lastPaint=0;function handle(line){if(!line.trim())return;const event=JSON.parse(line);if(event.error)throw Error(event.error);if(event.delta){reply+=event.delta;pending.text=reply;if(gCurrent===chat&&Date.now()-lastPaint>90){gRender();lastPaint=Date.now();}}if(event.suggestions)remoteSuggestions=event.suggestions;}while(true){const {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){handle(buf.slice(0,i));buf=buf.slice(i+1);}}buf+=decoder.decode();if(buf.trim())handle(buf);}else{const data=await response.json();reply=data.reply||'';remoteSuggestions=data.suggestions||[];}if(!reply.trim())throw Error('رد فارغ');const msg={role:'bot',text:reply.replace(/\*\*/g,''),chart,suggestions:salesIntent?suggestions3(scope):remoteSuggestions.slice(0,4)};const pos=chat.messages.indexOf(pending);if(pos>=0)chat.messages[pos]=msg;else chat.messages.push(msg);remember44(chat.context,plan,msg);
  }catch(error){const pos=chat.messages.indexOf(pending);const msg={role:'bot',error:true,text:controller.signal.aborted?(pending.text?pending.text+'\nتم إيقاف الإجابة':'تم إيقاف الطلب'):'تعذر الاتصال بالمساعد حالياً\n'+error.message+'\nيمكنك تجربة السؤال مرة ثانية'};if(pos>=0)chat.messages[pos]=msg;else chat.messages.push(msg);}finally{clearTimeout(timer);gAbort=null;setBusy(false);if(gCurrent===chat)gRender();}};
