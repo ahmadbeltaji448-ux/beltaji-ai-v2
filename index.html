@@ -304,7 +304,7 @@ body.gpt-active{overflow:hidden;background:#f4f7fa}body.gpt-active>header{displa
 <body>
   <header><button id="backHome" class="primary hidden" aria-label="رجوع">رجوع ←</button>
     <div class="container">
-      <h1>BELTAJI AI 4.8</h1>
+      <h1>BELTAJI AI 4.10</h1>
       <p>Intelligent Sales Management | إدارة وتحليل المبيعات الذكي</p>
     </div>
   </header>
@@ -324,7 +324,7 @@ body.gpt-active{overflow:hidden;background:#f4f7fa}body.gpt-active>header{displa
       <button data-page="importPage" class="importTile41"><span>⇧</span>استيراد Excel</button>
     </nav>
 
-    <section id="dashboardPage" class="hidden"><div class="card hero3"><div><small>BELTAJI AI 4.8</small><h2>لوحة القيادة</h2><p>نظرة تنفيذية على مبيعات الفريق</p></div><button id="presentMode">وضع العرض</button></div><div id="dashKpis" class="kpiGrid"></div><div class="card"><h2>حصة المندوبين من مبيعات 2026</h2><div id="dashDonut"></div></div><div class="card"><h2>مقارنة مبيعات المندوبين</h2><div id="dashBars"></div></div><div class="card"><h2>أولوية المتابعة</h2><div id="dashPriority"></div></div></section>
+    <section id="dashboardPage" class="hidden"><div class="card hero3"><div><small>BELTAJI AI 4.10</small><h2>لوحة القيادة</h2><p>نظرة تنفيذية على مبيعات الفريق</p></div><button id="presentMode">وضع العرض</button></div><div id="dashKpis" class="kpiGrid"></div><div class="card"><h2>حصة المندوبين من مبيعات 2026</h2><div id="dashDonut"></div></div><div class="card"><h2>مقارنة مبيعات المندوبين</h2><div id="dashBars"></div></div><div class="card"><h2>أولوية المتابعة</h2><div id="dashPriority"></div></div></section>
     <section id="visitsPage" class="hidden">
       <div class="card">
         <h2>قائمة زيارات المندوب</h2>
@@ -1798,6 +1798,11 @@ function resolve44(raw,ctx){const n=gn(raw),state=ctx.dialog44||{},year=(gDigits
  if(unsupported&&(sales||state.topic==='sales'&&/^(?:طيب|طب|و|هلا|سنه|عام|اديش|قديش|كم)*20\d{2}$/.test(n))&&!items&&!debt)return {q:raw,topic:'sales',unsupportedYear:unsupported[0]};
  if(exportOnly&&state.lastResult)return {q,topic:state.topic,exportOnly:true};
  if(debt)topic='debt';else if(items)topic='items';else if(sales)topic='sales';else if(other||/زبون|عميل|ابحث|رقمالثلاجه/.test(n)||entity==='customer'||entity==='rep')topic='other';
+ const growthFollowup=/^(?:(?:طيب|طب|وهلا|و|كم|قديش|اديش|شو|نسبه|قيمه|مقدار|حقق|حققت|صار|كانت|كان)\s+)*(?:ارتفاع|الارتفاع|زياده|الزياده|ارتفع|ارتفعت|زاد|زادت|نمو|النمو|انخفاض|الانخفاض|انخفض|انخفضت|نزل|نزلت|تراجع|التراجع)(?:\s+(?:حقق|حققت|بالشيكل|بالنسبه|بالمئه|بينهم|بين السنتين|كم|قديش|اديش))*$/;
+ const spoken=gDigits(raw).trim().split(/[^\p{L}\p{N}]+/u).map(gn).filter(Boolean).join(' ');
+ if(state.topic==='sales'&&growthFollowup.test(spoken)){
+  return {q:'فرق المبيعات بين 2025 و2026',topic:'sales',follow:true,comparisonFollowup:true};
+ }
  const shortYear=/^(?:طيب|تمام|طب|وهلا|هلا|و|اما|بالنسبهل|سنه|لسنه|عام|كم|قديش|اديش|شو)*(2025|2026)(?:كامل[هة]?|لحالها|بس)?$/.test(n);
  const difference=/^(?:طيب|طب|و|شو|كم|قديش|اديش|احسب|اعطيني|بدي|نسبه|قيمه)*(?:الفرق|فرق|الانحراف|انحراف|النمو|نمو|الزياده|النقص|التراجع)(?:بينهم|بينالسنتين|بينهن|بالشيكل|بالنسبه|بالمئه|كم|قديش|اديش)*$/.test(n);
  const goal=/^(?:طيب|طب|و|كم|قديش|اديش|شو|بدي|احسب|اعطيني|ضايل|ضايلي|باقي|متبقي|المتبقي|لهدف|حتى|عشان|ل|ليوصل|يوصل|ليحقق|يحقق|نمو|هدف|ال|بالمئه|بالميه|بالشيكل|شيكل|%|٪|\d|\.|٫)+$/.test(n)&&/ضايل|باقي|متبقي|يوصل|يحقق|هدف|نمو/.test(n);
@@ -1825,7 +1830,7 @@ function customerSales48(raw,q,ctx,plan){
  const selection=ctx.customerSelection48;
  const choosing=selection&&tokens.length===1&&selection.codes.includes(tokens[0]);
  const lookup=choosing?selection.lookup:/رقم|كود/.test(n)&&/زبون|عميل|محل/.test(n)&&!/ثلاج|فاتور/.test(n);
- if(plan.exportOnly||plan.unsupportedYear||plan.topic==='debt'||plan.topic==='items')return null;
+ if(plan.comparisonFollowup||plan.exportOnly||plan.unsupportedYear||plan.topic==='debt'||plan.topic==='items')return null;
  const years=gDigits(q).match(/\b(?:2025|2026)\b/g)||[];
  const year=choosing?selection.year:years.length===1?Number(years[0]):ctx.dialog44?.year||2026;
  delete ctx.customerSelection48;
@@ -1845,14 +1850,30 @@ function customerSales48(raw,q,ctx,plan){
    report:{title:'ترتيب الزباين — '+scope,summary:yearSource41()+' | الزباين بقيمة مسجلة: '+source.filter(r=>gValid(r[column])).length+' من '+source.length,cols:['الزبون','رقم الزبون','المندوب','مبيعات '+year],rows}};
  }
  const plainSale=/مبيع|اديش|قديش|كم/.test(n)&&!/كيف|ليش|لماذا|مقارن|قارن|الفرق|الانحراف|هدف|نمو|حصه|تراجع|شهري|زيار|تحصيل|ثلاج|فاتور|صنف/.test(n);
- if(!choosing&&!lookup&&(!plainSale||rep))return null;
+ if(!choosing&&!lookup&&!plainSale)return null;
  const ignored=new Set(words('طيب طب هلا شو بدي ممكن اعرض احسب اعطيني احكيلي اديش قديش كم مبيعات المبيعات الكليه مبيعاته مبيعاتها رقم كود الزبون زبون العميل عميل المحل محل لحاله لحالها بس في ب لسنة سنة عام 2025 2026 الفريق المنطقة المجموع اجمالي الاجمالي الكلي كل كاملة كامل و'));
  const terms=tokens.filter(w=>!ignored.has(w));
  if(!terms.length&&!lookup)return null;
- const matches=customers.map((r,i)=>({r,name:getName(r,i),code:code4(getCode(r))})).filter(x=>!warehouse41(x.r))
-  .filter(x=>terms.length?terms.every(t=>t===x.code||words(x.name).some(w=>w===t||w==='ال'+t||t==='ال'+w)):ctx.code&&x.code===code4(ctx.code));
- const exact=matches.filter(x=>gn(x.name)===terms.join('')||x.code===terms.join(''));
- const hits=exact.length?exact:matches;
+ const legalWords=new Set(words('شركة شركه مؤسسة مؤسسه التجارية التجاريه التجاري تجارية تجاري المحدودة المحدوده ذ م'));
+ const nameWords=text=>words(text).filter(w=>!legalWords.has(w)).map(w=>w.length>3?w.replace(/^ال/,''):w);
+ const queryWords=nameWords(terms.join(' '));
+ const queryName=queryWords.join(' ');
+ const queryCode=terms.length===1&&/^\d+$/.test(terms[0])?terms[0]:'';
+ const candidates=customers.map((r,i)=>({r,name:getName(r,i),code:code4(getCode(r))})).filter(x=>!warehouse41(x.r));
+ const ranked=candidates.map(x=>{
+  if(queryCode||!terms.length)return {...x,score:x.code&&x.code===(queryCode||code4(ctx.code))?4:0};
+  if(!queryName)return {...x,score:0};
+  const fullWords=nameWords(x.name),fullName=fullWords.join(' ');
+  const primary=nameWords(x.name.split(/\s+[-–—]\s+/)[0]).join(' ');
+  let score=0;
+  if(fullName===queryName||primary===queryName)score=3;
+  else if((' '+fullName+' ').includes(' '+queryName+' '))score=2;
+  else if(queryWords.every(w=>fullWords.includes(w)))score=1;
+  return {...x,score};
+ });
+ const best=Math.max(0,...ranked.map(x=>x.score));
+ const hits=ranked.filter(x=>best>0&&x.score===best);
+ if(!hits.length&&rep&&!lookup)return null;
  if(!hits.length)return {text:'ما لقيت زبون مطابق'+(terms.length?' لـ '+terms.join(' '):'')+' بالبيانات المستوردة\nجرّب الاسم بالملف أو رقم الزبون',error:true};
  if(hits.length>1){
   ctx.customerSelection48={codes:hits.map(x=>x.code).filter(Boolean),year,lookup};
