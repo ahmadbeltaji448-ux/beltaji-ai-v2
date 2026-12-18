@@ -2791,7 +2791,23 @@ function clientSheets53(ch,small){
  return sheets;
 }
 
+function salesYears55(question,context){
+ const previous=context.dialog44;
+ const follow=previous?.topic==='sales'&&!context.customerSelection48;
+ let q=gDigits(question);
+ const simple=/^(?:طيب|طب|و|هلا|شو|عن|قديش|اديش|كم|كانت|كان|باع|باعو|مبيعاته|مبيعاتها|مبيعات|المبيعات|في|ب|ل|سنه|عام|ال|25|26|2025|2026)+$/;
+ const short=follow&&simple.test(gn(q.replace(/[؟?،!.]/g,'')));
+ if(!short&&(!/مبيع/.test(gn(q))||/زبائن|زباين|افضل|اعلي|اقل|اكثر|اكتر|ترتيب|شهر|هدف|نسبه|رقم|كود|[%٪]/.test(gn(q))))return q;
+ q=q.replace(/(^|\s)((?:و?ب?ال|و?ل?سنة|و?ل?سنه|و?ل?عام|و?في|لل|بالعام|بسنة|بسنه)\s*)(?:20)?(25|26)(?=$|[\s؟?،!.])/gu,'$1 20$3');
+ if(short&&!/[%٪]/.test(q))q=q.replace(/(^|\s)(?:و?ب?)?(25|26)(?=$|[\s؟?،!.])/gu,'$1 20$2');
+ const years=q.match(/\b202[56]\b/g)||[];
+ if(short&&years.length===1&&context.code&&context.name&&previous.scope===context.name&&/^\d+$/.test(code4(context.code))){
+  return 'مبيعات '+code4(context.code)+' '+years[0];
+ }
+ return q.replace(/\s+/g,' ').trim();
+}
 async function resolveLocalChat(question,context){
+ question=salesYears55(question,context);
  const draft={...context};
  if(/^(صباح|مساء) الخير$/.test(question))return {plan:{exportOnly:true},draft,result:{text:question.split(' ')[0]+' النور يا أبو هشام'}};
  let analysis;
