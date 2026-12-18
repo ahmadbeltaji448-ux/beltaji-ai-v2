@@ -478,7 +478,7 @@ html.night54 .good{color:#6de0bc!important}html.night54 .bad{color:#ff9898!impor
 <body>
   <header><button id="backHome" class="primary hidden" aria-label="رجوع">رجوع ←</button>
     <div class="container">
-      <h1>BELTAJI AI 5.0</h1><button id="theme54" type="button">الوضع الليلي</button>
+      <h1>BELTAJI AI 5.0</h1><button hidden id="logout56" type="button">تسجيل الخروج</button><button id="theme54" type="button">الوضع الليلي</button>
       <p>Intelligent Sales Management | إدارة وتحليل المبيعات الذكي</p>
     </div>
   </header>
@@ -495,7 +495,7 @@ html.night54 .good{color:#6de0bc!important}html.night54 .bad{color:#ff9898!impor
       <button data-page="debtPage41"><span>₪</span>الذمم وتعمير الأرصدة</button>
       <button data-page="itemsPage41"><span>▤</span>مبيعات الأصناف</button>
       <button data-page="chartPage"><span>▥</span>الرسوم البيانية</button>
-      <button data-page="importPage" class="importTile41"><span>⇧</span>استيراد Excel</button>
+      <button id="open56" type="button"><span>BA</span>نسخ المندوبين</button><button data-page="importPage" class="importTile41"><span>⇧</span>استيراد Excel</button>
     </nav>
 
     <section id="manager54" class="hidden">
@@ -628,7 +628,40 @@ html.night54 .good{color:#6de0bc!important}html.night54 .bad{color:#ff9898!impor
         <p class="muted">على الماك: اضغط Command أثناء الاختيار لتحديد أكثر من عمود.</p>
       </div>
     </section>
-  <dialog id="gLogin"><form id="gLoginForm"><h2>دخول BELTAJI GPT</h2><p>أدخل رمز الوصول الذي اخترته في إعدادات السيرفر</p><input id="gPassword" type="password" autocomplete="current-password" required placeholder="رمز الوصول"><label class="remember"><input type="checkbox" id="gRemember"> تذكر الجهاز حتى تسجيل الخروج</label><div class="actions"><button class="primary">دخول</button><button type="button" id="gCancelLogin">إلغاء</button></div></form></dialog><dialog id="importLogin41"><form id="importLoginForm41"><h2>استيراد Excel</h2><p>أدخل رمز الوصول الخاص بـ BELTAJI GPT</p><input id="importPassword41" type="password" autocomplete="current-password" required placeholder="رمز الوصول"><p id="importAuthStatus41" role="status" class="muted"></p><div class="actions"><button id="importConfirm41" class="primary" type="submit">دخول</button><button type="button" id="importCancel41">إلغاء</button></div></form></dialog></main>
+  <style>
+#gate56,#share56{border:0;border-radius:22px;padding:24px;color:#123c5a;background:white;width:min(92vw,420px);box-sizing:border-box}
+#gate56::backdrop,#share56::backdrop{background:#071b30aa;backdrop-filter:blur(5px)}
+.auth56{display:grid;gap:14px;text-align:right}
+.auth56 h2,.auth56 p{margin:0}.auth56 p{line-height:1.7;font-size:14px}
+.auth56 input,.auth56 select{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #afc2cf;border-radius:10px;font-size:16px}
+.auth56 label{font-weight:bold;font-size:14px}.auth56 button,#logout56{padding:11px;border-radius:12px}
+.auth56 output{color:#ba362d}.auth56 output:empty{display:none}
+#preview56{max-height:145px;overflow:auto;white-space:pre-line;background:#ebf3f8;color:#102a43;border-radius:10px;padding:9px}
+#logout56[hidden],#repeat56[hidden]{display:none!important}#logout56{background:#fff;color:#123c5a;margin:5px}
+</style>
+<dialog id="gate56"><form class="auth56" id="login56">
+<strong dir="ltr" style="color:#ab7936">BELTAJI AI</strong>
+<h2 id="heading56">تسجيل الدخول</h2><p id="note56"></p>
+<label>اسم المستخدم<input id="user56" required maxlength="60" autocomplete="username" autocapitalize="none" dir="auto"></label>
+<label>كلمة المرور<input id="pass56" type="password" required minlength="12" autocomplete="current-password"></label>
+<label id="repeat56">تأكيد كلمة المرور<input id="again56" type="password" autocomplete="new-password"></label>
+<output id="err56" role="alert"></output>
+<button class="primary" id="submit56">دخول</button>
+<button type="button" onclick="this.closest('dialog').close()">رجوع</button>
+</form></dialog>
+<dialog id="share56"><form class="auth56" id="export56">
+<h2>نسخة المندوب</h2><p>راجع القائمة قبل التنزيل وأرسل الملف لصاحبه فقط وكلمة المرور بطريقة منفصلة</p>
+<label>المندوب<select id="who56"></select></label>
+<p id="count56"></p><div id="preview56"></div><details id="missing56"><summary>مراجعة المستبعدين</summary><div id="excluded56" style="white-space:pre-line;max-height:140px;overflow:auto"></div></details>
+<label>اسم المستخدم<input id="id56" required maxlength="60" autocomplete="off" dir="auto"></label>
+<label>كلمة مرور خاصة بالمندوب من 12 خانة على الأقل<input id="secret56" type="password" required minlength="12" autocomplete="new-password"></label>
+<label>تأكيد كلمة المرور<input id="check56" type="password" required autocomplete="new-password"></label>
+<p>هذه نسخة ثابتة للقراءة فقط وتبقى النسخ القديمة صالحة حتى لو غيّرت كلمة المرور في النسخة الجديدة</p>
+<output id="error56" role="alert"></output>
+<button class="primary" id="download56">تنزيل نسخة مشفّرة</button>
+<button type="button" onclick="this.closest('dialog').close()">رجوع</button>
+</form></dialog>
+<dialog id="gLogin"><form id="gLoginForm"><h2>دخول BELTAJI GPT</h2><p>أدخل رمز الوصول الذي اخترته في إعدادات السيرفر</p><input id="gPassword" type="password" autocomplete="current-password" required placeholder="رمز الوصول"><label class="remember"><input type="checkbox" id="gRemember"> تذكر الجهاز حتى تسجيل الخروج</label><div class="actions"><button class="primary">دخول</button><button type="button" id="gCancelLogin">إلغاء</button></div></form></dialog><dialog id="importLogin41"><form id="importLoginForm41"><h2>استيراد Excel</h2><p>أدخل رمز الوصول الخاص بـ BELTAJI GPT</p><input id="importPassword41" type="password" autocomplete="current-password" required placeholder="رمز الوصول"><p id="importAuthStatus41" role="status" class="muted"></p><div class="actions"><button id="importConfirm41" class="primary" type="submit">دخول</button><button type="button" id="importCancel41">إلغاء</button></div></form></dialog></main>
 
   <script>
     const STORAGE_KEY = "sales_ai_manager_readonly_v2";
@@ -1613,7 +1646,7 @@ html.night54 .good{color:#6de0bc!important}html.night54 .bad{color:#ff9898!impor
     history.replaceState({beltajiPage:"welcome"}, "");
     window.addEventListener("popstate",e=>showScreen(e.state?.beltajiPage||"welcome",false));
     document.querySelectorAll("nav button[data-page]").forEach(button=>button.onclick=()=>{if(button.dataset.page==="chartPage")chartShare();showScreen(button.dataset.page);});
-    $("enterApp").onclick=()=>{showScreen("menu");warmServer();};
+
     $("backHome").textContent="رجوع";
     $("backHome").onclick=()=>history.back();
     function printReport(title,content){const w=window.open("","_blank");if(!w){alert("اسمح بالنوافذ المنبثقة");return;}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;color:#123c5a}table{border-collapse:collapse;width:auto;max-width:100%;font-size:11px}td,th{border:1px solid #b8c8d0;padding:2px 3px;text-align:right;white-space:nowrap}td:first-child{white-space:normal}th{background:#eaf3f6}thead{display:table-header-group}tr{break-inside:avoid}.gMetric,.gLine{padding:5px;border-bottom:1px solid #ddd}.gCopy,.noPrint41{display:none!important} .detailGrid41{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.detailGrid41>div{padding:8px;border:1px solid #b8c8d0;border-radius:6px}.detailGrid41 small,.detailGrid41 b{display:block}.hchart41{display:grid;gap:7px}.hrow41{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;break-inside:avoid}.hrow41 button{background:none;border:0;text-align:right}.barLine41{display:flex;align-items:center;gap:6px;font-size:10px}.barTrack41{flex:1;background:#eaf3f6;height:10px}.barFill41{display:block;height:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact}.barVal41{min-width:65px} .chartDetail{break-inside:avoid}.legend3 button{color:#123c5a}</style><h1>BELTAJI AI — ${esc(title)}</h1><p>${esc(new Date().toLocaleDateString("ar-PS"))}</p>${content}</html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},350);}
@@ -3359,10 +3392,151 @@ function init54(){
 }
 function tilesNode54(x){const div=node3('div','');div.innerHTML=tiles54(x);return div}
 
-    loadSavedData();
-    const debtLoaded52=loadDebt4();Promise.all([debtLoaded52,reportFontsReady]).then(()=>{if(!$("debtPage41").classList.contains("hidden"))renderDebt41();});
-    gRender();
-    init54();warmServer();
+async function key56(user,password,salt){
+ const enc=new TextEncoder();
+ const material=await crypto.subtle.importKey('raw',enc.encode(JSON.stringify([user.trim(),password])),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function unlock56(box,user,password){
+ const key=await key56(user,password,box.salt);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(box.iv)},key,Uint8Array.from(atob(box.data),c=>c.charCodeAt(0)));
+ return JSON.parse(new TextDecoder().decode(plain));
+}
+async function seal56(value,user,password){
+ const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))),iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await key56(user,password,salt);
+ const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(value))));
+ let binary='';
+ for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return {salt,iv:Array.from(iv),data:btoa(binary)};
+}
+function repRows56(code){
+ const name=debtRepCodes47[code], rows=[],counts=new Map();
+ const areas=['المدينه','المنطقه'].map(v=>headers.findIndex(h=>gn(h)===v)).filter(i=>i>=0);
+ for(const r of customers){
+  const id=code4(getCode(r));if(id)counts.set(id,(counts.get(id)||0)+1);
+ }
+ const excluded=[];
+ const ci=headers.findIndex(h=>/رقمالزبون|كودالزبون|رقمالعميل|كودالعميل/.test(normalize(h)));
+ for(const [i,r] of customers.entries()){
+  if(warehouse41(r))continue;
+  const raw=String(getRep(r)).trim();
+  const assigned=Object.entries(debtRepCodes47).find(([k,v])=>[gn(v),gn(v.split(' ')[0]),k,k+gn(v),gn(v)+k,k+gn(v.split(' ')[0])].includes(gn(raw)))?.[1];
+  if(!assigned){excluded.push(getName(r,i)+' — توزيع غير محدد');continue}
+  if(assigned!==name)continue;
+  const id=code4(getCode(r)),label=getName(r,i);
+  if(ci<0||!id||counts.get(id)!==1||!label.trim()||/^زبون \d+$/.test(label)){
+   excluded.push(label+' — '+(ci<0||!id?'رقم الزبون غير متوفر':counts.get(id)!==1?'رقم مكرر '+id:'الاسم غير متوفر'));continue
+  }
+  rows.push([id,label,...areas.map(j=>String(r[j]??'').trim()).filter(Boolean)]);
+ }
+ return {name,rows,excluded,skipped:excluded.length,date:new Date().toISOString().slice(0,10)};
+}
+function repClient56(box){
+ const el=id=>document.getElementById(id);
+ let list=[];
+ function render(){
+  const term=el('query').value.trim().toLowerCase();
+  const matches=list.filter(row=>row.join(' ').toLowerCase().includes(term));
+  el('count').textContent=matches.length+' زبون';
+  el('results').replaceChildren(...matches.map(([id,name,...area])=>{
+   const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('div');
+   title.textContent=name;info.textContent=[id,...area].join('  |  ');card.append(title,info);return card;
+  }));
+ }
+ el('query').oninput=render;
+ el('enter').onclick=()=>{el('enter').hidden=true;el('form').hidden=false;el('user').focus()};
+ el('form').onsubmit=async e=>{
+  e.preventDefault();el('signin').disabled=true;
+  try{
+   const data=await unlock56(box,el('user').value,el('pw').value);
+   list=data.rows;el('heading').textContent=data.name+'  |  '+data.date;el('form').reset();el('form').hidden=true;el('panel').hidden=false;render();
+  }catch{el('error').textContent=window.crypto?.subtle?'تحقق من اسم المستخدم وكلمة المرور':'افتح الملف في متصفح يدعم التشفير';el('pw').value=''}
+  finally{el('signin').disabled=false}
+ };
+ el('out').onclick=()=>location.reload();
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
+function repFile56(box){
+ return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BELTAJI AI</title>
+<style>body{background:#edf3f7;color:#123c5a;font:16px/1.7 Arial;margin:0}header{text-align:center;background:#102a43;color:#f1cf8c;padding:22px;font:bold 24px Arial;letter-spacing:2px}main{max-width:580px;margin:25px auto;padding:15px}form,article,#enter{padding:18px;border-radius:16px;box-shadow:0 4px 15px #123c5a0b;margin:10px 0}form,article{background:white}input,button{font:inherit;padding:12px;box-sizing:border-box;width:100%;border:1px solid #c3d4df;border-radius:10px;margin:8px 0}button{background:#123c5a;color:white;cursor:pointer}article div{color:#526b80}#error{color:#a13320}</style>
+<header>BELTAJI AI</header><main><button id="enter">دخول</button><form id="form" hidden><h2>تسجيل الدخول</h2><label>اسم المستخدم<input id="user" required autocomplete="username" autocapitalize="none"></label><label>كلمة المرور<input type="password" required id="pw" autocomplete="current-password"></label><div id="error" role="alert"></div><button id="signin">دخول</button></form><section id="panel" hidden><button id="out">تسجيل الخروج</button><h2 id="heading"></h2><input type="search" id="query" placeholder="ابحث بالاسم أو رقم الزبون أو المنطقة"><div id="count"></div><div id="results"></div></section></main><script>${key56.toString()}
+${unlock56.toString()}
+(${repClient56.toString()})(${JSON.stringify(box)});<\/script></html>`;
+}
+let debtLoaded52=Promise.resolve(),active56=false;
+const storage56='beltaji.manager.v1',route56=showScreen;
+showScreen=function(page,push=true){
+ if(!active56&&page!=='welcome')return;
+ if(active56&&page==='welcome'){location.reload();return}
+ route56(page,push);
+};
+$('enterApp').onclick=()=>{
+ const gate=$('gate56');$('login56').reset();$('err56').textContent='';
+ let setup=false;
+ try{setup=!localStorage.getItem(storage56)}catch{return alert('فعّل التخزين المحلي للمتصفح')}
+ gate.dataset.mode=setup?'setup':'login';
+ $('heading56').textContent=setup?'إنشاء حساب المدير':'تسجيل الدخول';
+ $('note56').textContent=setup?'لأول مرة على هذا المتصفح اختر اسمك وكلمة مرور من 12 خانة على الأقل واحفظهما بمكان آمن':'أدخل بيانات حساب المدير على هذا المتصفح';
+ $('pass56').autocomplete=setup?'new-password':'current-password';
+ $('submit56').textContent=setup?'إنشاء الحساب والدخول':'دخول';
+ $('repeat56').hidden=!setup;$('again56').disabled=!setup;$('again56').required=setup;
+ gate.showModal();$('user56').focus();
+};
+$('gate56').onclose=()=>$('login56').reset();
+$('login56').onsubmit=async e=>{
+ e.preventDefault();
+ const u=$('user56').value.trim(),p=$('pass56').value,setup=$('gate56').dataset.mode==='setup';
+ const fail=t=>$('err56').textContent=t;
+ if(!window.crypto?.subtle)return fail('افتح التطبيق عبر HTTPS أو من ملف محلي بمتصفح يدعم التشفير');
+ if(!u||p.trim().length<12)return fail('أدخل اسمك وكلمة مرور من 12 خانة على الأقل');
+ if(setup&&p!==$('again56').value)return fail('كلمتا المرور غير متطابقتين');
+ $('submit56').disabled=true;
+ try{
+  if(setup){
+   const box=await seal56('manager',u,p);
+   if(!$('gate56').open||localStorage.getItem(storage56))return fail('أعد فتح شاشة الدخول');
+   localStorage.setItem(storage56,JSON.stringify(box));
+  }else if(await unlock56(JSON.parse(localStorage.getItem(storage56)),u,p)!=='manager')throw Error();
+ }catch{return fail(setup?'تعذّر حفظ الحساب على المتصفح':'تحقق من اسم المستخدم وكلمة المرور')}
+ finally{$('submit56').disabled=false}
+ if(!$('gate56').open)return;
+ active56=true;$('gate56').close();$('logout56').hidden=false;
+ loadSavedData();debtLoaded52=loadDebt4();Promise.all([debtLoaded52,reportFontsReady]).then(()=>{if(!$('debtPage41').classList.contains('hidden'))renderDebt41()});
+ gRender();showScreen('menu');warmServer();
+};
+$('logout56').onclick=()=>{forgetToken();location.reload()};
+window.addEventListener('pageshow',e=>{if(e.persisted&&active56)location.reload()});
+for(const [code,name] of Object.entries(debtRepCodes47))$('who56').add(new Option(name,code));
+let preview56;
+$('who56').onchange=()=>{
+ const code=$('who56').value;
+ preview56=repRows56(code);$('id56').value=code;$('secret56').value=$('check56').value=$('error56').textContent='';
+ $('count56').textContent=preview56.rows.length+' زبون في النسخة'+(preview56.skipped?' | سجلات تحتاج مراجعة للتوزيع أو بيانات الزبون في الملف '+preview56.skipped:'');
+ $('missing56').open=false;$('missing56').hidden=!preview56.skipped;
+ $('excluded56').textContent=preview56.excluded.join('\n');
+ $('preview56').textContent=preview56.rows.map(r=>r.join(' — ')).join('\n')||'ما في زباين مؤكدين لهذا المندوب';
+ $('download56').disabled=!preview56.rows.length;
+};
+$('open56').onclick=()=>{if(!active56)return;$('who56').onchange();$('share56').showModal()};
+$('share56').onclose=()=>{$('export56').reset();preview56=null;$('preview56').textContent=''};
+$('export56').onsubmit=async e=>{
+ e.preventDefault();
+ const u=$('id56').value.trim(),p=$('secret56').value,code=$('who56').value,data=preview56;
+ if(!active56||!data?.rows.length||data.name!==debtRepCodes47[code])return;
+ const fail=t=>$('error56').textContent=t;
+ if(!u||p.trim().length<12||p!==$('check56').value)return fail('راجع الاسم وطول كلمة المرور وتطابقها');
+ $('download56').disabled=true;
+ try{
+  const box=await seal56({name:data.name,rows:data.rows,date:data.date},u,p);
+  if(data!==preview56||!$('share56').open)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([repFile56(box)],{type:'text/html;charset=utf-8'}));
+  a.download='Beltaji-'+code+'-'+data.date+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('share56').close();
+ }catch{fail('تعذّر إنشاء نسخة المندوب')}
+ finally{$('download56').disabled=!preview56?.rows.length}
+};
+init54();
+
   </script>
 </body>
 </html>
